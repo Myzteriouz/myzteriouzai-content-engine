@@ -9,15 +9,15 @@ WORLDS={"nature","real_world","future_2090","cosmic","mythic_fantasy","surreal",
 def need(ok,msg):
     if not ok:raise ValueError(msg)
 def narrative_indices(e):return [i for i,b in enumerate(e["beats"],1) if b["plate"]!=3]
-def validate_world(w):
+def validate_world(w,mode="technical"):
     need(w.get("kind") in WORLDS,"unknown world")
     for k in ("setting","technical_mechanism","continuity","fiction_label"):
         need(isinstance(w.get(k),str) and bool(w[k].strip()),"world missing "+k)
     if w["kind"]=="future_2090":need(w["fiction_label"]=="IMAGINED 2090","future must be labeled")
-    if w["kind"] in {"mythic_fantasy","surreal"}:need(w["fiction_label"]=="FICTIONAL ANALOGY","fantasy must be labeled")
-    if w["kind"]=="cosmic":need(w["fiction_label"] in {"FICTIONAL ANALOGY","ILLUSTRATIVE VISUALIZATION"},"cosmic framing required")
+    if w["kind"] in {"mythic_fantasy","surreal"}:need(w["fiction_label"] in ({"FICTIONAL ANALOGY","FICTIONAL STORY"} if mode=="fiction" else {"FICTIONAL ANALOGY"}),"fantasy must be labeled")
+    if w["kind"]=="cosmic":need(w["fiction_label"] in ({"FICTIONAL ANALOGY","FICTIONAL STORY"} if mode=="fiction" else {"FICTIONAL ANALOGY","ILLUSTRATIVE VISUALIZATION"}),"cosmic framing required")
 def validate_motion(e):
-    validate_world(e["world"])
+    validate_world(e["world"],e.get("mode","technical"))
     validate_shot_styles(e)
     expected=narrative_indices(e);shots=e["motion"]["shots"]
     need([s.get("beat") for s in shots]==expected,"one motion shot per narrative beat required")
@@ -32,7 +32,7 @@ def validate_motion(e):
     need(audit.get("decision")=="pass" and [r.get("beat") for r in rows]==expected,"alignment review rejected or incomplete")
     need(all(r.get("decision")=="pass" and r.get("reason") for r in rows),"unrelated shot rejected")
     label=e["world"]["fiction_label"]
-    if label in {"IMAGINED 2090","FICTIONAL ANALOGY"}:need(label.lower() in e["caption"].lower(),"caption missing fictional framing")
+    if label in {"IMAGINED 2090","FICTIONAL ANALOGY","FICTIONAL STORY"}:need(label.lower() in e["caption"].lower(),"caption missing fictional framing")
     return True
 def source_hash(e,source):
     p=Path(source)

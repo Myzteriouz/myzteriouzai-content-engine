@@ -19,6 +19,12 @@ def validate(e):
     ensure(len(re.findall(r'#[A-Za-z0-9_]+',e['caption']))<=5,'too many hashtags')
     ensure(e['claims'],'fact check required')
     return True
+def validate_mystery_caption(caption):
+    ensure(isinstance(caption,str) and len(caption.split())>=100 and len(caption)<=2200,"mystery caption must contain 100+ words and <=2200 characters")
+    sections=("The premise:","What it explores:","Keep in mind:","Question:")
+    offsets=[caption.find(x) for x in sections]
+    ensure(offsets[0]>0 and all(a<b for a,b in zip(offsets,offsets[1:])),"mystery caption missing reflective sections")
+    return True
 def validate_educational_caption(caption):
     """Check structure, not truth; human technical review is still required."""
     ensure(isinstance(caption,str) and 100<=len(caption.split()),"caption needs additional technical detail")

@@ -5,11 +5,12 @@ The runner coordinates validated handoffs and refuses offline robotic narration.
 """
 import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
-from factory.pipeline import validate, review, digest, validate_educational_caption
+from factory.pipeline import validate, review, digest, validate_educational_caption,validate_mystery_caption
+from factory.genres import validate_genre
 from factory.motion import validate_motion,source_hash,requests,verify_clips
 
 ROOT=Path(__file__).resolve().parents[1]
-SKILLS=("creative-metaphor-director.md","voice-director.md","human-realism-layer.md","human-video-layer.md","creative-world-team.md","animation-style-director.md")
+SKILLS=("creative-metaphor-director.md","voice-director.md","human-realism-layer.md","human-video-layer.md","creative-world-team.md","animation-style-director.md","mystery-story-director.md")
 def hash_obj(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 def require(condition,message):
@@ -17,7 +18,9 @@ def require(condition,message):
 def plan(episode):
     # These are required, versioned direction inputs, not autonomous LLM agents.
     validate(episode)
-    validate_educational_caption(episode["caption"])
+    if episode.get("mode","technical")=="technical":validate_educational_caption(episode["caption"])
+    else:validate_mystery_caption(episode["caption"])
+    validate_genre(episode)
     if episode.get("motion"):validate_motion(episode)
     require(episode.get("retention",{}).get("cold_open_seconds")==2,"mandatory 2-second dark hook missing")
     require(episode["beats"][0]["plate"]==0 and episode["beats"][0]["end"]>=2,"first plate must cover both dark-hook seconds")

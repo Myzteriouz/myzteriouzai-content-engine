@@ -55,3 +55,7 @@ Nature is optional. Select direct technical, realistic physical action, imagined
 
 ## v5.1 — Animation art direction anthology
 Eleven original style presets are integrated independently of world selection, including dreamy anime, intimate character art, noir, epic atmosphere, tactile miniature motion and painterly 3D. See `animation-style-director.md` and `factory/styles.py`. Story-relevant transitions only; reference art, characters and music are not copied. Actual subject motion and approvals remain mandatory.
+
+
+## v6 — Mystery and Imagination Studio
+29 genres, 27 original mystery premises, and distinct fiction/documented mystery/technical execution routes. Fiction does not require invented evidence or a technical diagram; label imagined content, maintain factual boundaries, motion, reflective caption, and all three approval gates. See `mystery-story-director.md`, `factory/genres.py`, `factory/README.md`.

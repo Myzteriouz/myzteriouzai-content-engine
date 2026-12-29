@@ -30,4 +30,4 @@ def validate_shot_styles(e):
     if set(used)!=set(style["presets"]):raise ValueError("declared style not used")
     return True
 def styled_prompt(s,kind):
-    return s[kind]+"\nOriginal art direction: "+PRESETS[s["style_id"]]+". No recognizable existing characters, copied compositions, logos or soundtrack. Preserve approved subject identity and technical meaning."
+    return s[kind]+"\nOriginal art direction: "+PRESETS[s["style_id"]]+". No recognizable existing characters, copied compositions, logos or soundtrack. Preserve approved subject identity and narrative meaning."

@@ -4,6 +4,7 @@ from pathlib import Path
 from factory.intelligence import fetch_feeds,parse_feed,rank,Feedback
 from factory.agents import creative_pipeline,configured_gateway
 from factory.providers import generation_requests
+from factory.genres import idea_topics,GENRES
 
 def write_new(path,obj):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -12,6 +13,7 @@ def write_new(path,obj):
 def main():
     p=argparse.ArgumentParser();s=p.add_subparsers(dest="action",required=True)
     a=s.add_parser("trends");a.add_argument("--config",required=True);a.add_argument("--fixture");a.add_argument("--history");a.add_argument("--out",required=True)
+    a=s.add_parser("mysteries");a.add_argument("--history");a.add_argument("--genre",choices=GENRES);a.add_argument("--limit",type=int,default=5);a.add_argument("--out",required=True)
     a=s.add_parser("draft");a.add_argument("--trends",required=True);a.add_argument("--out-dir",required=True);a.add_argument("--limit",type=int,default=1)
     a=s.add_parser("metrics");a.add_argument("--db",required=True);a.add_argument("--input");a.add_argument("--out",required=True)
     args=p.parse_args()
@@ -22,6 +24,10 @@ def main():
         seen={p.parent.name for p in Path(args.history).rglob("plan.json")} if args.history else set()
         result={"generated_at":dt.datetime.now(dt.timezone.utc).isoformat(),"source_errors":errors,"trends":rank(items,seen=seen)}
         write_new(args.out,result)
+    elif args.action=="mysteries":
+        if not 1<=args.limit<=5:raise ValueError("limit must be 1–5")
+        seen={p.parent.name for p in Path(args.history).rglob("plan.json")} if args.history else set()
+        write_new(args.out,{"trends":idea_topics(seen,args.genre,args.limit),"fiction":True})
     elif args.action=="draft":
         if not 1<=args.limit<=5:raise ValueError("limit must be 1–5")
         data=json.loads(Path(args.trends).read_text());provider=configured_gateway()

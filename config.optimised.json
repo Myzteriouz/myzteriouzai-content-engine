@@ -328,6 +328,18 @@
         "max_count": 3,
         "style_switch": "technical narrative motivation required"
       }
+    },
+    "mystery_studio": {
+      "genre_catalog": "factory/genres.py",
+      "guide": "mystery-story-director.md",
+      "modes": [
+        "fiction",
+        "documented_mystery",
+        "technical"
+      ],
+      "fiction": "explicit label, no fake references, moving narrative payoff",
+      "approval": "all three gates unchanged",
+      "draft_queue": "python -m factory.daily mysteries"
     }
   }
 }
