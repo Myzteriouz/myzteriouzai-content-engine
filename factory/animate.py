@@ -29,5 +29,5 @@ def main():
     output=Path(a.out).resolve();require(not output.exists() and output.suffix==".mp4","new MP4 path required");output.parent.mkdir(parents=True,exist_ok=True)
     subprocess.run(["blender","--background","--disable-autoexec",str(blend),"--python",str(ROOT/"renderer/blender_keyframes.py"),"--",str(Path(a.keyframes).resolve()),str(output)],check=True)
     check_clip(output,seconds)
-    print(json.dumps({"beat":a.beat,"path":str(output),"sha256":digest(output),"subject_motion_review":"pending","technical_alignment_review":"pending","publish_allowed":False}))
+    print(json.dumps({"beat":a.beat,"path":str(output),"sha256":digest(output),"subject_motion_review":"pending","technical_alignment_review":"pending","style_continuity_review":"pending","publish_allowed":False}))
 if __name__=="__main__":main()

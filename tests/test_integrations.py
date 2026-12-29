@@ -23,7 +23,8 @@ class TestIntegrations(unittest.TestCase):
     def fake(self,stage,system,data):
         if stage=='research':return {'claims':['Evidence from fixture'], 'source_ids':[self.topic['id']],'risk_notes':[]}
         if stage=='world':return {'kind':'nature','setting':'forest','technical_mechanism':'coordination','continuity':'same ants','fiction_label':'ILLUSTRATIVE VISUALIZATION'}
-        if stage=='motion':return {'shots':[{'beat':i,'script':b['caption'],'subject':'ant','action':'walk across trail','technical_link':'routing','start_pose':'left','end_pose':'right','camera':'macro follow','lighting':'dawn','continuity':'same ants','still_prompt':'ant at left','motion_prompt':'ant walks right','motion_type':'translation'} for i,b in enumerate(self.e['beats'],1) if b['plate']!=3]}
+        if stage=='style':return {'presets':['dreamy_anime'],'reason':'clear movement','palette':'warm gold and blue','continuity':'consistent ants','contrast_reason':''}
+        if stage=='motion':return {'shots':[{'beat':i,'script':b['caption'],'subject':'ant','action':'walk across trail','technical_link':'routing','start_pose':'left','end_pose':'right','camera':'macro follow','lighting':'dawn','continuity':'same ants','still_prompt':'ant at left','motion_prompt':'ant walks right','motion_type':'translation','style_id':'dreamy_anime','transition':'cut','transition_reason':''} for i,b in enumerate(self.e['beats'],1) if b['plate']!=3]}
         if stage=='alignment':return {'decision':'pass','beats':[{'beat':i,'decision':'pass','reason':'shows routing'} for i,b in enumerate(self.e['beats'],1) if b['plate']!=3]}
         if stage=='metaphor':return {'metaphor':'ant colony','limitation':'not identical','visual_plan':['scene'],'mappings':['scout=search']}
         if stage=='script':
@@ -87,6 +88,19 @@ class TestIntegrations(unittest.TestCase):
         validate_spec(x,2)
         x["tracks"][0]["keys"][1]["rotation_euler"]=[0,0,0]
         with self.assertRaises(ValueError):validate_spec(x,2)
+    def test_animation_art_director(self):
+        from factory.styles import validate_style,validate_shot_styles,PRESETS
+        e=creative_pipeline(self.topic,self.fake)["episode"]
+        self.assertGreaterEqual(len(PRESETS),9)
+        self.assertTrue(validate_shot_styles(e))
+        self.assertIn("Original art direction",generation_requests(plan=e and creative_pipeline(self.topic,self.fake)["plan"])["image"]["shots"][0]["prompt"])
+        bad=copy.deepcopy(e);bad["art_direction"]["presets"]=["dreamy_anime","retro_noir"]
+        with self.assertRaises(ValueError):validate_shot_styles(bad)
+        bad["art_direction"]["contrast_reason"]="comparison of states"
+        bad["motion"]["shots"][-1]["style_id"]="retro_noir"
+        with self.assertRaises(ValueError):validate_shot_styles(bad)
+        bad["motion"]["shots"][-1]["transition_reason"]="show verified result"
+        self.assertTrue(validate_shot_styles(bad))
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'plan.json';write_new(p,{'a':1})

@@ -66,3 +66,7 @@ Use `python -m factory.daily trends` for grounded topic discovery, `python -m fa
 
 ## v5 cinematic world team (current)
 Nature is optional. Select direct technical, realistic physical action, imagined 2090, cosmic, mythic/fantasy or surreal worlds based on mechanism fit. See `creative-world-team.md` and `factory/README.md`. Each narrative beat needs an actual still, independent subject motion, explicit technical mapping, and continuity/alignment review. Gate 2 approves static storyboard before motion/narration; no still-pan fallback in production. `factory.animate` supports original artist-prepared Blender scenes and keyframes; `factory.motion` validates actual clips, and the renderer composites them with embedded speech. Adult male medium-low warm soothing voice at 1.10–1.15x natural conversational pace; actual human listening reviews required. All three approvals remain mandatory. No auto-post.
+
+
+## v5.1 — Animation art direction anthology
+Eleven original style presets are integrated independently of world selection, including dreamy anime, intimate character art, noir, epic atmosphere, tactile miniature motion and painterly 3D. See `animation-style-director.md` and `factory/styles.py`. Story-relevant transitions only; reference art, characters and music are not copied. Actual subject motion and approvals remain mandatory.

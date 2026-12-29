@@ -255,6 +255,7 @@
         "research",
         "world",
         "metaphor",
+        "style",
         "script",
         "voice",
         "scene",
@@ -307,6 +308,25 @@
           1.15
         ],
         "human_listening_review": true
+      },
+      "animation_style": {
+        "guide": "animation-style-director.md",
+        "presets": [
+          "dreamy_anime",
+          "pastoral_fantasy",
+          "intimate_anime",
+          "retro_noir",
+          "cyberpunk_cinema",
+          "epic_atmospheric",
+          "tactile_stop_motion",
+          "twilight_painterly",
+          "painterly_3d",
+          "documentary_realism",
+          "technical_illustration"
+        ],
+        "default_count": 1,
+        "max_count": 3,
+        "style_switch": "technical narrative motivation required"
       }
     }
   }

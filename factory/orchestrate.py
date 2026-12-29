@@ -9,7 +9,7 @@ from factory.pipeline import validate, review, digest, validate_educational_capt
 from factory.motion import validate_motion,source_hash,requests,verify_clips
 
 ROOT=Path(__file__).resolve().parents[1]
-SKILLS=("creative-metaphor-director.md","voice-director.md","human-realism-layer.md","human-video-layer.md","creative-world-team.md")
+SKILLS=("creative-metaphor-director.md","voice-director.md","human-realism-layer.md","human-video-layer.md","creative-world-team.md","animation-style-director.md")
 def hash_obj(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
 def require(condition,message):
@@ -29,7 +29,7 @@ def plan(episode):
         profile=voice.get("voice_profile",{})
         require(profile.get("gender")=="male" and profile.get("register")=="medium_low" and profile.get("tone")=="warm_soothing" and 1.10<=profile.get("pace_multiplier",0)<=1.15,"deep soothing male voice profile required")
     skills={s:digest(ROOT/s) for s in SKILLS}
-    stages=["topic_and_claim_review","world_and_metaphor","motion_choreography","technical_visual_alignment","hook_and_script","educational_caption","human_voice_direction","gate1_script_approval","visual_assets","gate2_script_images_and_caption_approval","motion_assets","human_motion_review","voice_assets","human_voice_review","render","quality_checks","gate3_exact_video_caption_approval"]
+    stages=["topic_and_claim_review","world_and_metaphor","animation_art_direction","motion_choreography","technical_visual_alignment","hook_and_script","educational_caption","human_voice_direction","gate1_script_approval","visual_assets","gate2_script_images_and_caption_approval","motion_assets","human_motion_review","voice_assets","human_voice_review","render","quality_checks","gate3_exact_video_caption_approval"]
     packet={"episode":episode,"direction_file_hashes":skills,"stages":stages,"status":"awaiting_gate1","publish_allowed":False}
     packet["plan_sha256"]=hash_obj(packet)
     return packet
@@ -68,7 +68,7 @@ def storyboard(episode,plates,gate1,out):
                 with Image.open(Path(plates)/f"beat-{i+1:02d}.png") as im:bg=im.convert("RGB")
             render_frame(source,episode["beats"],t,episode.get("scene"),background=bg,fiction_label=fiction).save(path)
             frames.append({"beat":i+1,"timestamp":t,"start":b["start"],"end":b["end"],"headline":b["headline"],"script":b["caption"],"image":name,"image_sha256":digest(path),"motion_direction":motions.get(i+1)})
-    result={"plan_sha256":packet["plan_sha256"],"visual_sha256":visual_sha,"renderer_sha256":digest(ROOT/"renderer/cinematic_reel.py"),"frames":frames,"instagram_caption":episode["caption"],"status":"awaiting_gate2_storyboard_approval","publish_allowed":False}
+    result={"plan_sha256":packet["plan_sha256"],"visual_sha256":visual_sha,"renderer_sha256":digest(ROOT/"renderer/cinematic_reel.py"),"frames":frames,"art_direction":episode.get("art_direction"),"instagram_caption":episode["caption"],"status":"awaiting_gate2_storyboard_approval","publish_allowed":False}
     result["storyboard_sha256"]=hash_obj(result)
     (out/"storyboard.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")
     return result

@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 from factory.pipeline import digest
+from factory.styles import validate_shot_styles,styled_prompt
 WORLDS={"nature","real_world","future_2090","cosmic","mythic_fantasy","surreal","direct_technology"}
 def need(ok,msg):
     if not ok:raise ValueError(msg)
@@ -17,6 +18,7 @@ def validate_world(w):
     if w["kind"]=="cosmic":need(w["fiction_label"] in {"FICTIONAL ANALOGY","ILLUSTRATIVE VISUALIZATION"},"cosmic framing required")
 def validate_motion(e):
     validate_world(e["world"])
+    validate_shot_styles(e)
     expected=narrative_indices(e);shots=e["motion"]["shots"]
     need([s.get("beat") for s in shots]==expected,"one motion shot per narrative beat required")
     for s in shots:
@@ -47,7 +49,7 @@ def source_hash(e,source):
     return hashlib.sha256(json.dumps(result,sort_keys=True).encode()).hexdigest()
 def requests(e,plan_sha,story_sha):
     validate_motion(e)
-    return {"plan_sha256":plan_sha,"storyboard_sha256":story_sha,"requires":"gate2_explicit_approval","clips":[{**s,"reference":f"beat-{s['beat']:02d}.png","duration":e["beats"][s["beat"]-1]["end"]-e["beats"][s["beat"]-1]["start"],"aspect_ratio":"9:16","audio":"none"} for s in e["motion"]["shots"]],"publish_allowed":False}
+    return {"plan_sha256":plan_sha,"storyboard_sha256":story_sha,"requires":"gate2_explicit_approval","clips":[{**s,"motion_prompt":styled_prompt(s,"motion_prompt"),"reference":f"beat-{s['beat']:02d}.png","duration":e["beats"][s["beat"]-1]["end"]-e["beats"][s["beat"]-1]["start"],"aspect_ratio":"9:16","audio":"none"} for s in e["motion"]["shots"]],"publish_allowed":False}
 def check_clip(path,seconds):
     p=Path(path);need(p.is_file() and p.suffix.lower()==".mp4","missing local motion MP4")
     data=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(p)]))
@@ -66,7 +68,7 @@ def verify_clips(e,m,plan_sha,story_sha):
     rows=m.get("clips",[])
     need([c.get("beat") for c in rows]==narrative_indices(e),"missing or extra motion clips")
     for row in rows:
-        need(row.get("subject_motion_review")=="pass" and row.get("technical_alignment_review")=="pass","motion and alignment review required")
+        need(row.get("subject_motion_review")=="pass" and row.get("technical_alignment_review")=="pass" and row.get("style_continuity_review")=="pass","motion and alignment review required")
         path=Path(row["path"]);need(path.is_file() and digest(path)==row["sha256"],"motion clip changed")
         b=e["beats"][row["beat"]-1];check_clip(path,b["end"]-b["start"])
     return {str(c["beat"]):str(Path(c["path"]).resolve()) for c in rows}
