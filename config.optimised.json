@@ -1,41 +1,78 @@
 {
   "account": "myzteriouzai",
-  "cta": "website ankitmistri.com + follow; NO Scorecard",
+  "single_source_of_truth": "myzteriouzai-reels-engine.md",
+  "honest_rule": "no guaranteed viral; engineer retention/re-watches/shares/saves",
+  "signals_targets": {
+    "hold_3s_gt": 0.65,
+    "loop_gt": 1.0,
+    "shares_per_reach_gt": [
+      0.02,
+      0.03
+    ],
+    "saves_per_reach_gt": [
+      0.03,
+      0.04
+    ]
+  },
+  "cta": "save or comment-keyword; ankitmistri.com bio/pinned only; NO Scorecard",
   "disclose_ai": true,
   "hashtags_max": 5,
   "mode": "draft_only_human_approval_before_post",
   "never": [
     "auto-post",
+    "guaranteed viral claims",
+    "stock-footage AI slop default",
     "client names",
-    "paper submission claims",
-    "copyrighted music outside Instagram picker",
-    "spam comments/DMs",
+    "paper claims",
+    "music outside Instagram picker",
+    "spam",
     "AI Test Scorecard mention"
   ],
-  "render_default": "MoneyPrinterTurbo pipeline concept (not run 29 Dec - execution-risk flag, needs review/approval)",
+  "render_default": "local whiteboard dark-canvas animated diagram synced to voice; MoneyPrinterTurbo stock deprecated",
   "script": {
-    "bullets_max": 3,
-    "hook_first_2s": true,
+    "words": [
+      65,
+      75
+    ],
+    "hook_templates": [
+      "visual_shock",
+      "contrarian_callout",
+      "specific_outcome"
+    ],
     "language": "simple English",
-    "max_words": 90
+    "final_frame_denser_than_2s": true
   },
   "video": {
-    "captions_burned_in": true,
+    "captions": "bold yellow/white word-by-word synced burned-in",
     "duration_sec": [
-      25,
-      45
+      22,
+      28
     ],
     "fps": 30,
     "height": 1920,
-    "width": 1080
+    "width": 1080,
+    "node_reveal_sec": [
+      1.5,
+      2.0
+    ],
+    "sfx": "pop/whoosh per node"
   },
   "visuals": {
-    "default": "text + licensed/free stock",
-    "hero_upgrade": "Pixelle-Video/ComfyUI only with budget approval"
+    "default": "dark canvas clean diagram whiteboard",
+    "banned_default": "Pexels stock + robotic TTS"
   },
   "voice": {
-    "default": "free TTS (Edge/Kokoro)",
+    "default": "Edge/Kokoro",
+    "speed": 1.15,
+    "volume_pct": 100,
     "paid_allowed": false
   },
-  "topics": "50 reel ideas Series 1-5; first five 1,11,17,28,38"
+  "music": {
+    "source": "Instagram picker trending instrumental",
+    "volume_pct": [
+      5,
+      10
+    ]
+  },
+  "topics": "50 Series 1-5; first five 1,11,17,28,38 A/B test"
 }

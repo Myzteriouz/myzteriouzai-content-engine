@@ -1,6 +1,6 @@
 # @myzteriouzai — 50 Reel Topics (Ankit, 29 Dec 2026)
 
-Format: 25–45s visual explainer — strong hook (first 2s) → one animated diagram/demo → one takeaway → website CTA (ankitmistri.com). **No AI Test Scorecard mention.** Draft approval before any post. Simple language, terms explained in brackets. No client names, no paper claims.
+Format (updated 29 Dec, see ../myzteriouzai-reels-engine.md single source of truth): 22–28s, 65–75 words, whiteboard dark-canvas animated diagram synced to voice 1.15x, pattern-interrupt hook, save/comment-keyword CTA (website bio/pinned only), signals hold>65% loop>100% shares>2–3% saves>3–4%. First-five scripts below must be re-tightened to 65–75 words before re-render. **No AI Test Scorecard mention.** Draft approval before any post. Simple language, terms explained in brackets. No client names, no paper claims.
 
 ## Series 1: AI agent architecture
 1. What a production-grade AI agent really looks like ⭐ first five
