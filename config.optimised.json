@@ -1,0 +1,41 @@
+{
+  "account": "myzteriouzai",
+  "cta": "website ankitmistri.com + follow; NO Scorecard",
+  "disclose_ai": true,
+  "hashtags_max": 5,
+  "mode": "draft_only_human_approval_before_post",
+  "never": [
+    "auto-post",
+    "client names",
+    "paper submission claims",
+    "copyrighted music outside Instagram picker",
+    "spam comments/DMs",
+    "AI Test Scorecard mention"
+  ],
+  "render_default": "MoneyPrinterTurbo pipeline concept (not run 29 Dec - execution-risk flag, needs review/approval)",
+  "script": {
+    "bullets_max": 3,
+    "hook_first_2s": true,
+    "language": "simple English",
+    "max_words": 90
+  },
+  "video": {
+    "captions_burned_in": true,
+    "duration_sec": [
+      25,
+      45
+    ],
+    "fps": 30,
+    "height": 1920,
+    "width": 1080
+  },
+  "visuals": {
+    "default": "text + licensed/free stock",
+    "hero_upgrade": "Pixelle-Video/ComfyUI only with budget approval"
+  },
+  "voice": {
+    "default": "free TTS (Edge/Kokoro)",
+    "paid_allowed": false
+  },
+  "topics": "50 reel ideas Series 1-5; first five 1,11,17,28,38"
+}
