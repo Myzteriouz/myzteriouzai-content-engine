@@ -12,8 +12,8 @@ No tool forces a million views. No guaranteed-viral claims. Engineer retention, 
 - Ditch MoneyPrinterTurbo Pexels stock + robotic TTS look (swipe in <0.5s).
 - Dark canvas, high contrast, diagram boxes/arrows pop in sync with voice every 1.5–2s; zoom active box, arrows draw themselves.
 - Bold yellow/white word-by-word captions, burned in, synced.
-- Voice Edge/Kokoro **1.15x**, 100% volume; subtle pop/whoosh SFX per node.
-- Trending instrumental **5–10%** via Instagram picker only. 1080×1920, 30fps.
+- Voice per [`voice-director.md`](voice-director.md): playful, classy, calm-confident, human; Edge/Kokoro **1.05–1.12x**, 100% presence; SFX micro-accents −18 to −24dB, major turns only.
+- Trending instrumental/lo-fi/jazz-hop **5–8%** via Instagram picker only, duck under punchlines. 1080×1920, 30fps.
 
 ## Script
 **65–75 words, 22–28s**, zero filler, simple English, bracket terms, teach how to build. Final frame denser than readable in 2s → pause/save/loop.
@@ -30,8 +30,11 @@ Auto-post, spam, guaranteed-viral claims, Scorecard, client names, paper claims,
 ## Creative metaphor (nature bridge)
 Every reel first runs [`creative-metaphor-director.md`](creative-metaphor-director.md): 1 AI concept → 1 surprising natural system (ant colony, immune system, river delta, mycelium, beehive, banyan roots…). Hook image = nature first (0–2s), map 3–4 nature parts to AI parts, payoff morph (18–25s) nature fades → clean dark diagram locks on. 3 layers: organic hero visual (#0D1117 editorial) + infographic overlay (max 4 labels, zero overlap) + continuous motion (parallax 1.00→1.08×, line-draw 0.3s, inactive 45%, grain 3–5%). No fake human avatar, no stock vibes.
 
+## Voice direction
+Every script gets a [`voice-director.md`](voice-director.md) pass before TTS/recording: playful, classy, calm-confident — never TikTok hype, salesy urgency, corporate jargon or robotic TTS. Medium-brisk 1.05–1.12x, lower chest resonance, lift on playful twists, drop on conclusions. Micro-pauses: `—` pivot 0.2–0.3s, `...` dry pause 0.35–0.5s, `/` beat before payoff. Emphasise 1–2 anchor words/line, contractions, no filler, end with a wink not a beg. Mix: voice 0dB/100%, SFX −18 to −24dB major turns only, IG music 5–8%. Direction tags `[dry smirk] [beat] [lower] [wry]` where useful. Cast TTS by testing 2–3 voices on the Reel #1 before/after example.
+
 ## Workflow
-Topic → **creative-metaphor-director** (analogy + visual style + image prompts) → hook-and-script (65–75 words using analogy) → **Gate 1: Ankit approves metaphor + script** → diagram-animator + AI visual layer render → caption check → **Gate 2: exact video+caption approval** → post in app (audio 5–10%) → log 4 signals. First five = fast A/B test.
+Topic → **creative-metaphor-director** (analogy + visual style + image prompts) → hook-and-script (65–75 words using analogy) → **voice-director pass** (persona, pauses, emphasis) → **Gate 1: Ankit approves metaphor + script + voice direction** → diagram-animator + AI visual layer render → caption check → **Gate 2: exact video+caption approval** → post in app (audio 5–8%) → log 4 signals. First five = fast A/B test.
 
 ## Layout grid v3 (zero overlap, 29 Dec)
 Strict 1080×1920 grid, never relative offsets: margins 60, gaps 30, columns 300|300|300.

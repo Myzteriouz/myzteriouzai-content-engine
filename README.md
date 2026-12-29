@@ -5,6 +5,7 @@ Private content engine for Instagram **@myzteriouzai** — AI agents explained s
 ## What is here
 - `myzteriouzai-reels-engine.md` — **single source of truth** (retention-first format, Ankit 29 Dec 2026)
 - `creative-metaphor-director.md` — nature-bridge skill: AI concept → natural system, runs after topic pick, before hook-and-script
+- `voice-director.md` — voice skill: playful, classy, calm-confident delivery; voice pass after hook-and-script, before TTS/recording
 - `skills/myzteriouzai-reels/SKILL.md` — agent skill: how to make each reel
 - `INSTRUCTIONS.md` — rules, format, approval gate
 - `config.optimised.json` — machine config
@@ -14,7 +15,7 @@ Private content engine for Instagram **@myzteriouzai** — AI agents explained s
 
 ## Planned stack (not yet run — review before executing external code)
 1. Hooks/scripts: instagram-agent-skill (draft-only)
-2. Daily render: local whiteboard dark-canvas diagram, 65–75 words, 22–28s, voice 1.15x, synced captions+SFX — stock footage deprecated (see engine file)
+2. Daily render: local whiteboard dark-canvas diagram, 65–75 words, 22–28s, voice 1.05–1.12x per voice-director, synced captions+SFX — stock footage deprecated (see engine file)
 3. Hero visuals: Pixelle-Video/ComfyUI only with GPU/API budget approval
 
 ## Rules

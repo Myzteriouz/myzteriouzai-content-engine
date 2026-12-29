@@ -63,16 +63,58 @@
   },
   "voice": {
     "default": "Edge/Kokoro",
-    "speed": 1.15,
+    "director_file": "voice-director.md",
+    "persona": "playful, classy, calm-confident, unmistakably human",
+    "never": [
+      "TikTok hype",
+      "salesy urgency",
+      "corporate jargon",
+      "stiff newsreader",
+      "helpful AI assistant energy",
+      "robotic TTS"
+    ],
+    "speed_range": [
+      1.05,
+      1.12
+    ],
     "volume_pct": 100,
-    "paid_allowed": false
+    "reference_db": 0,
+    "micro_pauses_sec": {
+      "em_dash_pivot": [
+        0.2,
+        0.3
+      ],
+      "ellipsis_dry_pause": [
+        0.35,
+        0.5
+      ],
+      "slash": "clean beat before payoff"
+    },
+    "emphasis_anchor_words_per_line": [
+      1,
+      2
+    ],
+    "direction_tags": [
+      "[dry smirk]",
+      "[beat]",
+      "[lower]",
+      "[wry]"
+    ],
+    "sfx_db_under_voice": [
+      -24,
+      -18
+    ],
+    "sfx": "paper-tap/soft click/low whoosh, major visual turns only",
+    "paid_allowed": false,
+    "casting": "test 2-3 TTS voices on Reel #1 before/after example; or 2 human takes clean + 10% more bored/amused"
   },
   "music": {
     "source": "Instagram picker trending instrumental",
     "volume_pct": [
       5,
-      10
-    ]
+      8
+    ],
+    "style": "IG-native instrumental/lo-fi/jazz-hop, duck under punchlines"
   },
   "topics": "50 Series 1-5; first five 1,11,17,28,38 A/B test",
   "creative_metaphor_director": {
@@ -106,7 +148,8 @@
     "topic",
     "creative-metaphor-director",
     "hook-and-script",
-    "gate1 metaphor+script approval",
+    "voice-director pass",
+    "gate1 metaphor+script+voice approval",
     "diagram-animator+AI visual layer",
     "gate2 exact MP4+caption approval",
     "post",
