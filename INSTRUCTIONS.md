@@ -33,8 +33,11 @@ Every reel first runs [`creative-metaphor-director.md`](creative-metaphor-direct
 ## Voice direction
 Every script gets a [`voice-director.md`](voice-director.md) pass before TTS/recording: playful, classy, calm-confident — never TikTok hype, salesy urgency, corporate jargon or robotic TTS. Medium-brisk 1.05–1.12x, lower chest resonance, lift on playful twists, drop on conclusions. Micro-pauses: `—` pivot 0.2–0.3s, `...` dry pause 0.35–0.5s, `/` beat before payoff. Emphasise 1–2 anchor words/line, contractions, no filler, end with a wink not a beg. Mix: voice 0dB/100%, SFX −18 to −24dB major turns only, IG music 5–8%. Direction tags `[dry smirk] [beat] [lower] [wry]` where useful. Cast TTS by testing 2–3 voices on the Reel #1 before/after example.
 
+## Human realism layer
+Every voice pass also runs [`human-realism-layer.md`](human-realism-layer.md): max 1–2 micro-cues per 25s reel ([inhale-soft], [chuckle-brief], [pause-beat] 0.25–0.4s, [trail-off]) — classy, not theatrical. Anti-AI phrasing: max one "not X—it's Y" per reel, ban AI-tutor transitions ("Now let's break down", "Crucially", "At its core", "Game-changer"), uneven sentence lengths, lived-in nouns/self-corrections. Acoustic room: whisper of natural room tone, no harsh gating to digital black, no announcer compression/pitch-correction, 80–180ms micro-timing gaps, dry close-mic mix. Best realism = Ankit records own 25s (phone/USB, hook+last line minimum); synthetic = 2–3 takes, blind A/B ("nice voiceover" ships, "is that AI?" doesn't).
+
 ## Workflow
-Topic → **creative-metaphor-director** (analogy + visual style + image prompts) → hook-and-script (65–75 words using analogy) → **voice-director pass** (persona, pauses, emphasis) → **Gate 1: Ankit approves metaphor + script + voice direction** → diagram-animator + AI visual layer render → caption check → **Gate 2: exact video+caption approval** → post in app (audio 5–8%) → log 4 signals. First five = fast A/B test.
+Topic → **creative-metaphor-director** (analogy + visual style + image prompts) → hook-and-script (65–75 words using analogy) → **voice-director + human-realism-layer pass** (persona, pauses, emphasis, micro-cues, anti-AI phrasing) → **Gate 1: Ankit approves metaphor + script + voice direction** → diagram-animator + AI visual layer render → caption check → **Gate 2: exact video+caption approval** → post in app (audio 5–8%) → log 4 signals. First five = fast A/B test.
 
 ## Layout grid v3 (zero overlap, 29 Dec)
 Strict 1080×1920 grid, never relative offsets: margins 60, gaps 30, columns 300|300|300.

@@ -36,3 +36,6 @@ Draft script:
 Quick Casting Tip for Your Pipeline
  * If using TTS (Edge/Kokoro/ElevenLabs-style): Test 2–3 voices on that exact 6-line example above—pick the one that survives the dry smirk without sounding sarcastic or synthetic.
  * If recording yourself (or a real voice actor): Record two takes—one "clean" and one "10% more bored/amused"—and splice the sharper lines.
+
+## Human realism layer
+Append [`human-realism-layer.md`](human-realism-layer.md) to every voice pass: max 1–2 micro-cues per 25s ([inhale-soft], [chuckle-brief], [pause-beat], [trail-off]), anti-AI phrasing filters (max one "not X—it's Y", no AI-tutor transitions), uneven sentence lengths, natural room tone (no harsh gating/announcer compression), 80–180ms micro-timing gaps, dry close-mic mix. Best: own phone/USB recording; synthetic: 2–3 takes, blind A/B.
