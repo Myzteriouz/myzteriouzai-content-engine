@@ -4,7 +4,7 @@
   "honest_rule": "no guaranteed viral; engineer retention/re-watches/shares/saves",
   "signals_targets": {
     "hold_3s_gt": 0.65,
-    "loop_gt": 1.0,
+    "loop_gt": 1,
     "shares_per_reach_gt": [
       0.02,
       0.03
@@ -53,7 +53,7 @@
     "width": 1080,
     "node_reveal_sec": [
       1.5,
-      2.0
+      2
     ],
     "sfx": "pop/whoosh per node"
   },
@@ -233,5 +233,15 @@
     "gate2 exact MP4+caption approval",
     "post",
     "log 4 signals"
-  ]
+  ],
+  "retention": {
+    "cold_open_seconds": 2,
+    "style": "near-black emerging subject with immediately readable hook"
+  },
+  "orchestration": {
+    "entrypoint": "python -m factory.orchestrate",
+    "voice_quality_gate": "human listening review required; offline robotic fallback rejected",
+    "approval": "gate1 exact plan + gate2 exact video/caption",
+    "publish_allowed": false
+  }
 }

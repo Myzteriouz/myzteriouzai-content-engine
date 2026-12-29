@@ -5,32 +5,35 @@ import argparse, hashlib, json, re, subprocess
 from pathlib import Path
 
 def digest(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def ensure(condition,message="validation failed"):
+    if not condition:raise AssertionError(message)
 def validate(e):
-    assert e['account']=='@myzteriouzai', 'wrong destination'
-    assert 22<=e['duration']<=35, 'duration'
-    assert e['beats'][0]['start']==0 and e['beats'][-1]['end']==e['duration']
+    ensure(e['account']=='@myzteriouzai','wrong destination')
+    ensure(22<=e['duration']<=35,'duration')
+    ensure(e['beats'][0]['start']==0 and e['beats'][-1]['end']==e['duration'],'timeline bounds')
     for i,b in enumerate(e['beats']):
-        assert b['start']<b['end'] and 0<=b['plate']<=3
-        assert 0<len(b['caption'].split())<=18
-        if i: assert abs(e['beats'][i-1]['end']-b['start'])<1e-6,'gap or overlap'
-    assert 'AI-generated' in e['caption'],'disclosure'
-    assert len(re.findall(r'#[A-Za-z0-9_]+',e['caption']))<=5,'too many hashtags'
-    assert e['claims'],'fact check required'
+        ensure(b['start']<b['end'] and 0<=b['plate']<=3,'beat bounds')
+        ensure(0<len(b['caption'].split())<=18,'caption length')
+        if i: ensure(abs(e['beats'][i-1]['end']-b['start'])<1e-6,'gap or overlap')
+    ensure('AI-generated' in e['caption'],'disclosure')
+    ensure(len(re.findall(r'#[A-Za-z0-9_]+',e['caption']))<=5,'too many hashtags')
+    ensure(e['claims'],'fact check required')
     return True
 def review(e,video):
     validate(e)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(video)]))
     v=next(s for s in probe['streams'] if s['codec_type']=='video')
-    assert (v['width'],v['height'])==(1080,1920)
-    assert abs(float(probe['format']['duration'])-e['duration'])<.2
-    assert any(s['codec_type']=='audio' for s in probe['streams'])
-    return {'episode':e['id'],'destination':e['account'],'video_sha256':digest(video),'caption':e['caption'],'caption_sha256':hashlib.sha256(e['caption'].encode()).hexdigest(),'duration':e['duration'],'status':'awaiting_human_approval','publish_allowed':False}
+    ensure((v['width'],v['height'])==(1080,1920),'resolution')
+    ensure(abs(float(probe['format']['duration'])-e['duration'])<.2,'duration mismatch')
+    ensure(any(s['codec_type']=='audio' for s in probe['streams']),'audio missing')
+    return {'episode':e['id'],'destination':e['account'],'video_sha256':digest(video),'caption':e['caption'],'caption_sha256':hashlib.sha256(e['caption'].encode()).hexdigest(),'duration':e['duration'],'status':'awaiting_human_approval','voice_review':{'human_listening_review':'pending'},'publish_allowed':False}
 def approved(pack, video, caption, human_confirmation):
     # A caller must supply the exact explicit user-approved fingerprint.
     # This returns eligibility for a manual handoff only, never posts.
     fingerprint=pack['video_sha256']+':'+pack['caption_sha256']
     return (human_confirmation==fingerprint and pack['status']=='awaiting_human_approval'
-            and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
+            and pack.get('voice_review',{}).get('human_listening_review')=='pass'
+            and bool(pack.get('plan_sha256')) and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
             and hashlib.sha256(caption.encode()).hexdigest()==pack['caption_sha256'])
 def metrics(reach,shares,saves,avg_watch,duration):
     if min(reach,shares,saves,avg_watch)<0 or duration<=0: raise ValueError('invalid metrics')

@@ -12,3 +12,14 @@ The first episode uses three original AI-generated visual plates, kinetic compos
 - Record actual reach, saves, shares and average watch time; metrics() reports ratios. Compare against comparable episodes, not guaranteed thresholds. This v1 does not have live trend collection, automatic analytics ingestion, generative video, or a production scheduler.
 
 Source assets and generated media stay local/private as in the existing repository policy. The public code contains no credentials or account tokens.
+
+## Orchestration v2 — enforce the human layer
+The supported production entry point is now `python -m factory.orchestrate`.
+1. Create an episode with the topic, claims, visual plan and narration beats; it must specify the human-realism and voice director layers and the dark two-second hook.
+2. Run `python -m factory.orchestrate plan factory/episode.json --out drafts/plan.json`. Ankit reviews the exact plan and its hash (Gate 1).
+3. Generate original visual plates and a directed narration (own recording preferred; synthetic voice must be human-reviewed). The offline Flite fallback is only for diagnostics, not for approval or publication. Have a human listen to the full original audio and complete a voice manifest with plan_sha256, voice_sha256, source (own_recording or directed_synthetic), human_listening_review (pass), and reviewer. Never fabricate the review.
+4. Run `python -m factory.orchestrate build factory/episode.json --plates assets/ant-triptych.png --voice assets/narration.wav --voice-manifest drafts/voice.json --gate1 APPROVED_PLAN_SHA256 --out drafts/ant.mp4`. It checks input hashes, renders, decodes the output and prepares a review packet. An exact voice and video listening check is still mandatory.
+5. Gate 2: Ankit approves the exact final video plus caption, not merely the topic. There is **no publishing API or unattended posting in this repo**. A verified application must capture the actual user approval; a hash is not proof of identity.
+6. Track real metrics manually, compare against account-specific baselines. Generation providers, trend collection, account analytics ingestion, scheduling, and photorealistic 3D animation remain integration work.
+
+The CLI coordinates existing assets and gates; it doesn't autonomously invoke the markdown creative agents. First-draft generation can be previewed outside the gated CLI but such a draft is not eligible for a publishing handoff.

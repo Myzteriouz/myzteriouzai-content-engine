@@ -21,6 +21,8 @@ class TestFactory(unittest.TestCase):
             f=Path(temp)/'v';f.write_bytes(b'video');cap=self.e['caption']
             pack={'video_sha256':digest(f),'caption_sha256':hashlib.sha256(cap.encode()).hexdigest(),'destination':'@myzteriouzai','status':'awaiting_human_approval'}
             token=pack['video_sha256']+':'+pack['caption_sha256']
+            self.assertFalse(approved(pack,f,cap,token))
+            pack['voice_review']={'human_listening_review':'pass'};pack['plan_sha256']='reviewed-plan'
             self.assertFalse(approved(pack,f,cap,'yes'))
             self.assertFalse(approved(pack,f,cap+'edited',token))
             self.assertTrue(approved(pack,f,cap,token))

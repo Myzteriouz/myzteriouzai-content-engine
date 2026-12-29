@@ -25,3 +25,6 @@ Instead of spending time debugging MoneyPrinterTurbo for Pexels clips, split you
  * Tighten scripts from 90 words down to 65–75 words (aim for 22–28 seconds, zero filler).
  * Add Level 1 (Voice + synced captions + SFX) to your existing diagram style with animated reveals (each box pops in as it's mentioned).
  * Post with trending, low-volume instrumental audio at 5–10% volume inside Instagram's app—keep the voiceover crisp at 100%.
+
+## Mandatory orchestration v2 (current)
+The first two seconds are a near-black cold open with a readable hook and an emerging image, not blank silence. For every publishable draft, use `factory.orchestrate`: hash the creative direction inputs and episode plan, require Gate 1 approval, require human listening review of the actual voice asset (own recording or directed synthetic; never offline robotic fallback), render with embedded narration, decode and validate the exact file, then require Gate 2 approval of the exact video and caption. No automated posting. Human review cannot be replaced by loudness measurements or a generated voice flag. `factory/README.md` has the current runbook. Earlier static or draft-only workflows are legacy previews, not publishable outputs.

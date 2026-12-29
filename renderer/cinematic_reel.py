@@ -63,6 +63,19 @@ def architecture(t):
 def render_frame(plates,beats,t):
     beat=next((b for b in beats if b['start']<=t<b['end']),beats[-1]);idx=beat['plate']
     im=architecture(t) if idx==3 else plate_frame(plates[idx],t,idx)
+    if t < 2.0:
+        # Retention rule: two-second near-black cold open. A readable hook
+        # remains visible throughout; never waste two seconds on a blank screen.
+        dark=Image.new('RGBA',(W,H),(0,5,7,255))
+        reveal=.14+.23*ease(t/2.0)
+        im=Image.blend(dark,im,reveal)
+        d=ImageDraw.Draw(im)
+        hook=wrap(d,beat['headline'].rstrip('.')+'.',49,640)
+        for i,phrase in enumerate(hook):center(d,phrase,130+i*58,49,GOLD)
+        q=beat.get('hook_question','HOW DOES IT WORK?')
+        for i,phrase in enumerate(wrap(d,q,32,640)):center(d,phrase,140+len(hook)*58+i*38,32,WHITE)
+        for i,phrase in enumerate(wrap(d,beat['caption'],31,630)):center(d,phrase,1015+i*40,31)
+        return im.convert('RGB')
     # Soft gradient only at text regions; body of the scene remains visible.
     overlay=Image.new('RGBA',(W,H));d=ImageDraw.Draw(overlay)
     for y in range(270):
@@ -107,7 +120,7 @@ def main():
     if sw<3 or sh<2: raise ValueError('Invalid contact sheet')
     plates=[source.crop((round(i*sw/3)+2,0,round((i+1)*sw/3)-2,sh)) for i in range(3)]
     fps=12 if a.preview else FPS;duration=episode['duration'];out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
-    cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
+    cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
         for n in range(round(duration*fps)):
