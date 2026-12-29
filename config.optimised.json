@@ -242,6 +242,20 @@
     "entrypoint": "python -m factory.orchestrate",
     "voice_quality_gate": "human listening review required; offline robotic fallback rejected",
     "approval": "gate1 exact plan + gate2 exact video/caption",
-    "publish_allowed": false
+    "publish_allowed": false,
+    "daily": {
+      "entrypoint": "python -m factory.daily",
+      "max_drafts_per_day": 5,
+      "stages": [
+        "research",
+        "metaphor",
+        "script",
+        "voice",
+        "scene"
+      ],
+      "providers": "explicitly configured model gateway and authorized host media connectors",
+      "scheduler": "external host",
+      "publication": "manual exact approval only"
+    }
   }
 }

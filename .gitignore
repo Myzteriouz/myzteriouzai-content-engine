@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+drafts/
+private/
+assets/
+*.mp4
+*.wav
+*.mp3
+*.dat
+*.sqlite*

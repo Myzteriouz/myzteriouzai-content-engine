@@ -52,3 +52,7 @@ Renderer: `render_topic1_v3.py`.
 
 ## Mandatory orchestration v2 (current)
 The first two seconds are a near-black cold open with a readable hook and an emerging image, not blank silence. For every publishable draft, use `factory.orchestrate`: hash the creative direction inputs and episode plan, require Gate 1 approval, require human listening review of the actual voice asset (own recording or directed synthetic; never offline robotic fallback), render with embedded narration, decode and validate the exact file, then require Gate 2 approval of the exact video and caption. No automated posting. Human review cannot be replaced by loudness measurements or a generated voice flag. `factory/README.md` has the current runbook. Earlier static or draft-only workflows are legacy previews, not publishable outputs.
+
+
+## Cinematic factory v3 — daily draft orchestration
+Use `python -m factory.daily trends` for grounded topic discovery, `python -m factory.daily draft` to run five configured creative agents, and `python -m factory.daily metrics` for actual per-post feedback. The renderer accepts configurable technical graphs and overlays; all generation handoffs are draft-only. See `factory/README.md` for provider setup, commands and limitations. The v2 approval gates remain mandatory; no automatic posting or fabricated approval. External generation, analytics retrieval, and scheduling require an authorized host.

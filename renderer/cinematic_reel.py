@@ -40,12 +40,25 @@ def plate_frame(plate,t,idx):
     x=int((ww-W)*(.5+.27*math.sin(t*.19+idx)))
     y=int((hh-H)*(.5+.20*math.cos(t*.22+idx)))
     return im.crop((x,y,x+W,y+H)).convert('RGBA')
-def architecture(t):
+def architecture(t,scene=None):
     im=Image.new('RGBA',(W,H),(9,20,22,255));d=ImageDraw.Draw(im)
     for x in range(0,W,42): d.line((x,0,x,H),fill=(20,37,38),width=1)
     for y in range(0,H,42): d.line((0,y,W,y),fill=(20,37,38),width=1)
     nodes=[('GOAL',(360,300)),('SEARCH',(135,515)),('BUILD',(360,515)),('VERIFY',(585,515)),('SHARED STATE',(360,755)),('RESULT',(360,910))]
     links=[((360,332),(360,395),(135,395),(135,477)),((360,332),(360,477)),((360,332),(360,395),(585,395),(585,477)),((135,553),(135,650),(360,650),(360,719)),((360,553),(360,719)),((585,553),(585,650),(360,650),(360,719)),((360,793),(360,873))]
+    if scene and scene.get("diagram"):
+        # Configurable technical graph for future episodes. Fixed safe slots,
+        # semantic edges supplied by the scene director, not ant defaults.
+        slots=[(360,300),(135,515),(360,515),(585,515),(360,755),(360,910)]
+        diagram=scene["diagram"]
+        node_map={n["id"]:slots[n["slot"]] for n in diagram["nodes"]}
+        nodes=[(n["label"],node_map[n["id"]]) for n in diagram["nodes"]]
+        links=[]
+        for a,b in diagram["edges"]:
+            x,y=node_map[a];xx,yy=node_map[b]
+            if x==xx: links.append(((x,y+36 if yy>y else y-36),(xx,yy-36 if yy>y else yy+36)))
+            elif y==yy: links.append(((x+102 if xx>x else x-102,y),(xx-102 if xx>x else xx+102,yy)))
+            else: links.append(((x,y+36 if yy>y else y-36),(x,(y+yy)//2),(xx,(y+yy)//2),(xx,yy-36 if yy>y else yy+36)))
     for i,p in enumerate(links):
         pr=ease((t-18.6-i*.21)/1.1);line(d,p,pr,fill=(75,147,133))
         if pr>=.999:
@@ -57,12 +70,15 @@ def architecture(t):
         width=204 if name!='SHARED STATE' else 290
         c=GOLD if i==0 or i==5 else (111,213,184)
         d.rounded_rectangle((x-width//2,y-36,x+width//2,y+36),radius=15,fill=(18,40,41),outline=c,width=2)
-        d.text((x,y),name,font=f(22),fill=c,anchor='mm')
-    center(d,'A possible agent workflow',850,20,(170,200,191),False)
+        size=22
+        while size>12 and d.textlength(name,font=f(size))>width-16:size-=1
+        d.text((x,y),name,font=f(size),fill=c,anchor='mm')
+    center(d,'Technical architecture' if scene else 'A possible agent workflow',850,20,(170,200,191),False)
     return im
-def render_frame(plates,beats,t):
+def render_frame(plates,beats,t,scene=None):
     beat=next((b for b in beats if b['start']<=t<b['end']),beats[-1]);idx=beat['plate']
-    im=architecture(t) if idx==3 else plate_frame(plates[idx],t,idx)
+    graph_t=18.6+(t-next((b['start'] for b in beats if b['plate']==3),t)) if scene else t
+    im=architecture(graph_t,scene) if idx==3 else plate_frame(plates[idx],t,idx)
     if t < 2.0:
         # Retention rule: two-second near-black cold open. A readable hook
         # remains visible throughout; never waste two seconds on a blank screen.
@@ -89,7 +105,7 @@ def render_frame(plates,beats,t):
         for _ in range(28):
             x=(rng.randrange(W)+t*rng.uniform(-8,8))%W; y=(rng.randrange(H)-t*rng.uniform(4,18))%H
             r=rng.choice([1,2,3]);d.ellipse((x-r,y-r,x+r,y+r),fill=(210,181,105,110))
-    if idx==1:
+    if idx==1 and not scene:
         points=[(530,275),(460,410),(330,530),(210,650),(340,810),(490,955)]
         line(d,points,ease((t-3.5)/3.3),(238,181,86))
         if t<7.2: label(d,'SCOUTS',365,300);label(d,'WORKERS',75,655)
@@ -99,20 +115,28 @@ def render_frame(plates,beats,t):
                 u=((t*.48+i/8)%1)*(len(points)-1);k=min(int(u),len(points)-2);v=u-k
                 a,b=points[k:k+2];x=a[0]+(b[0]-a[0])*v;y=a[1]+(b[1]-a[1])*v
                 d.ellipse((x-5,y-5,x+5,y+5),fill=GOLD)
-    if idx==2:
+    if idx==2 and not scene:
         for i,(name,x,y) in enumerate([('SEARCH',88,350),('BUILD',365,560),('VERIFY',125,795)]):
             if t<14.8+i*.75:continue
             label(d,name,x,y,(122,230,188))
             d.line((x+50,y+43,x+65,y+87),fill=(122,230,188),width=2)
+    if scene and idx in (1,2):
+        for item in scene.get("overlays",[]):
+            if item["plate"]!=idx or t<item["start"]:continue
+            x=int(item["x"]*W);y=int(item["y"]*H)
+            tw=d.textlength(item["label"],font=f(21))+22
+            x=max(36,min(x,int(W-36-tw)))
+            y=max(260,min(y,890))
+            label(d,item["label"],x,y,(122,230,188))
     center(d,'MYZTERIOUZ AI  /  SYSTEMS IN NATURE',85,17,(211,221,197))
-    center(d,beat['headline'],132,39,GOLD)
+    for i,s in enumerate(wrap(d,beat['headline'],39,640)):center(d,s,132+i*45,39,GOLD)
     # Timed, readable phrase captions. No deliberately illegible save traps.
     caption=beat['caption']; lines=wrap(d,caption,34,600)
     top=1010
     for i,s in enumerate(lines):center(d,s,top+i*44,34)
     # Progress indicator; avoid placing essential text within bottom UI chrome.
     d.rounded_rectangle((65,1167,655,1174),3,fill=(50,62,59))
-    d.rounded_rectangle((65,1167,65+590*t/28,1174),3,fill=GOLD)
+    d.rounded_rectangle((65,1167,65+590*t/beats[-1]['end'],1174),3,fill=GOLD)
     return im.convert('RGB')
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plates',required=True);p.add_argument('--voice',required=True);p.add_argument('--episode',default='factory/episode.json');p.add_argument('--output',required=True);p.add_argument('--preview',action='store_true');a=p.parse_args()
@@ -124,7 +148,7 @@ def main():
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
         for n in range(round(duration*fps)):
-            proc.stdin.write(render_frame(plates,episode['beats'],n/fps).tobytes())
+            proc.stdin.write(render_frame(plates,episode['beats'],n/fps,episode.get('scene')).tobytes())
     finally:
         proc.stdin.close()
     if proc.wait():raise RuntimeError('ffmpeg render failed')

@@ -1,0 +1,5 @@
+{
+  "feeds": ["https://openai.com/news/rss.xml", "https://huggingface.co/blog/feed.xml"],
+  "allowed_hosts": ["openai.com", "huggingface.co"],
+  "notes": "Optional candidate feeds; verify access in deployment. Add only reviewed HTTPS RSS/Atom URLs. No paid model calls are made by trend collection."
+}

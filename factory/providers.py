@@ -1,0 +1,22 @@
+"""Artifact handoff contracts for image, audio, and optional cinematic video generation.
+
+Connectors are operated by the approved host (ChatGPT Sound/ImageGen or a
+user-configured local tool); the repo never invents credentials or claims a render.
+"""
+from pathlib import Path
+from factory.pipeline import digest
+
+def generation_requests(plan):
+    e=plan["episode"];d=e.get("scene",{})
+    if not d.get("plates_prompt"):raise ValueError("scene prompt missing")
+    return {
+      "plan_sha256":plan["plan_sha256"],
+      "image":{"kind":"image_triptych","prompt":d["plates_prompt"],"layout":"3 equal vertical plates in a 3:2 contact sheet"},
+      "voice":{"kind":"directed_speech","direction":e["voice_direction"],"seconds":e["duration"],"transcript":[{"start":b["start"],"end":b["end"],"text":b["caption"]} for b in e["beats"]]},
+      "publish_allowed":False
+    }
+def receipt(plan,plates,voice,provider,source,reviewer=None):
+    if source not in {"own_recording","directed_synthetic"}:raise ValueError("robotic fallback rejected")
+    for path in (plates,voice):
+        if not Path(path).is_file() or not Path(path).stat().st_size:raise ValueError("missing generated asset")
+    return {"plan_sha256":plan["plan_sha256"],"visual_sha256":digest(plates),"voice_sha256":digest(voice),"provider":provider,"source":source,"human_listening_review":"pending","reviewer":reviewer,"publish_allowed":False}

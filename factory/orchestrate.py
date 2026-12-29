@@ -17,6 +17,7 @@ def plan(episode):
     # These are required, versioned direction inputs, not autonomous LLM agents.
     validate(episode)
     require(episode.get("retention",{}).get("cold_open_seconds")==2,"mandatory 2-second dark hook missing")
+    require(episode["beats"][0]["plate"]==0 and episode["beats"][0]["end"]>=2,"first plate must cover both dark-hook seconds")
     voice=episode.get("voice_direction",{})
     require(voice.get("layer")=="human-realism-layer.md","human-realism direction missing")
     require(voice.get("director")=="voice-director.md","voice director missing")
