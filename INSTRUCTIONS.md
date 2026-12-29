@@ -27,5 +27,16 @@ Save ("Save this so you don't rebuild it") or comment-keyword ("Comment LOOP…"
 ## Never
 Auto-post, spam, guaranteed-viral claims, Scorecard, client names, paper claims, stock-slop default, music outside Instagram picker.
 
+## Creative metaphor (nature bridge)
+Every reel first runs [`creative-metaphor-director.md`](creative-metaphor-director.md): 1 AI concept → 1 surprising natural system (ant colony, immune system, river delta, mycelium, beehive, banyan roots…). Hook image = nature first (0–2s), map 3–4 nature parts to AI parts, payoff morph (18–25s) nature fades → clean dark diagram locks on. 3 layers: organic hero visual (#0D1117 editorial) + infographic overlay (max 4 labels, zero overlap) + continuous motion (parallax 1.00→1.08×, line-draw 0.3s, inactive 45%, grain 3–5%). No fake human avatar, no stock vibes.
+
 ## Workflow
-Topic → hook → script approval → whiteboard render → caption check → exact video+caption approval → post in app (audio 5–10%) → log 4 signals. First five = fast A/B test.
+Topic → **creative-metaphor-director** (analogy + visual style + image prompts) → hook-and-script (65–75 words using analogy) → **Gate 1: Ankit approves metaphor + script** → diagram-animator + AI visual layer render → caption check → **Gate 2: exact video+caption approval** → post in app (audio 5–10%) → log 4 signals. First five = fast A/B test.
+
+## Layout grid v3 (zero overlap, 29 Dec)
+Strict 1080×1920 grid, never relative offsets: margins 60, gaps 30, columns 300|300|300.
+Zones: header y140–340 · diagram y390–1210 · gate/punchline y1260–1540 · captions y1600–1760.
+Nodes: PLANNER(390,420,300×150) MEMORY(60,640) TOOLS(390,640) BUDGET(720,640) LOGS(60,850) CHECKER(390,850) MODEL(720,850) each 300×140; HUMAN GATE(120,1070,840×120).
+Connectors edge-midpoint to edge-midpoint only. Inactive nodes dim 0.45, active 4px stroke + glow (blur18, 25%), all 1.0 final frame held still ≥2s. Hook centred y700–1100, strikethrough 1.00→1.06 punch.
+Voice micro-pauses via punctuation (`...`, `?`, dashes), SFX −20dB under voice: whoosh hook/transition, pop per node, bass thud on punchline. Trending audio 6–8% in app, voice 100%.
+Renderer: `render_topic1_v3.py`.

@@ -74,5 +74,42 @@
       10
     ]
   },
-  "topics": "50 Series 1-5; first five 1,11,17,28,38 A/B test"
+  "topics": "50 Series 1-5; first five 1,11,17,28,38 A/B test",
+  "creative_metaphor_director": {
+    "file": "creative-metaphor-director.md",
+    "runs": "after topic pick, before hook-and-script",
+    "formula": "nature bridge: 1 AI concept -> 1 surprising natural system, 3-4 mapped parts",
+    "hook_image": "nature first 0-2s, not software box",
+    "payoff_morph_sec": [
+      18,
+      25
+    ],
+    "visual_layers": [
+      "organic hero visual #0D1117 editorial",
+      "infographic overlay max 4 labels zero overlap",
+      "continuous motion parallax 1.00-1.08x line-draw 0.3s inactive 45% grain 3-5%"
+    ],
+    "metaphor_bank": [
+      "multi-agent=ant colony/bee hive",
+      "RAG/memory=octopus arms/squirrel caches",
+      "guardrails=immune system",
+      "routing=river delta",
+      "context=tide pools/bird flocks",
+      "loops=spider web repair"
+    ],
+    "gates": {
+      "gate1": "Ankit approves metaphor + script",
+      "gate2": "Ankit approves final MP4"
+    }
+  },
+  "workflow": [
+    "topic",
+    "creative-metaphor-director",
+    "hook-and-script",
+    "gate1 metaphor+script approval",
+    "diagram-animator+AI visual layer",
+    "gate2 exact MP4+caption approval",
+    "post",
+    "log 4 signals"
+  ]
 }
