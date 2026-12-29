@@ -28,7 +28,7 @@
     "spam",
     "AI Test Scorecard mention"
   ],
-  "render_default": "local whiteboard dark-canvas animated diagram synced to voice; MoneyPrinterTurbo stock deprecated",
+  "render_default": "v7 approved animation production; no still-pan fallback",
   "script": {
     "words": [
       65,
@@ -58,7 +58,7 @@
     "sfx": "pop/whoosh per node"
   },
   "visuals": {
-    "default": "dark canvas clean diagram whiteboard",
+    "default": "story-specific original animation; technical diagrams only where applicable",
     "banned_default": "Pexels stock + robotic TTS",
     "human_video_layer": {
       "file": "human-video-layer.md",
@@ -341,5 +341,17 @@
       "approval": "all three gates unchanged",
       "draft_queue": "python -m factory.daily mysteries"
     }
+  },
+  "production": {
+    "version": 7,
+    "modes": [
+      "anime_2d",
+      "anime_3d",
+      "hybrid_anime",
+      "cinematic_realism"
+    ],
+    "fiction_default": "hybrid_anime",
+    "nonfiction_default": "cinematic_realism",
+    "requires_gate2_before_motion": true
   }
 }

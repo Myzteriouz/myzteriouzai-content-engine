@@ -75,7 +75,7 @@ def architecture(t,scene=None):
         d.text((x,y),name,font=f(size),fill=c,anchor='mm')
     center(d,'Technical architecture' if scene else 'A possible agent workflow',850,20,(170,200,191),False)
     return im
-def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None):
+def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None,cinematic=False):
     beat=next((b for b in beats if b['start']<=t<b['end']),beats[-1]);idx=beat['plate']
     graph_t=18.6+(t-next((b['start'] for b in beats if b['plate']==3),t)) if scene else t
     im=architecture(graph_t,scene) if idx==3 else (ImageOps.fit(background,(W,H)).convert("RGBA") if background is not None else plate_frame(plates[idx],t,idx))
@@ -88,7 +88,7 @@ def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None):
         d=ImageDraw.Draw(im)
         hook=wrap(d,beat['headline'].rstrip('.')+'.',49,640)
         for i,phrase in enumerate(hook):center(d,phrase,130+i*58,49,GOLD)
-        q=beat.get('hook_question','HOW DOES IT WORK?')
+        q=beat.get('hook_question','' if cinematic else 'HOW DOES IT WORK?')
         for i,phrase in enumerate(wrap(d,q,32,640)):center(d,phrase,140+len(hook)*58+i*38,32,WHITE)
         for i,phrase in enumerate(wrap(d,beat['caption'],31,630)):center(d,phrase,1015+i*40,31)
         if fiction_label: center(d,fiction_label,930,20,GOLD)
@@ -102,7 +102,7 @@ def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None):
     im=Image.alpha_composite(im,overlay);d=ImageDraw.Draw(im)
     # Atmospheric motes and live data-path animation are original motion layers.
     rng=random.Random(135)
-    if idx!=3:
+    if idx!=3 and not cinematic:
         for _ in range(28):
             x=(rng.randrange(W)+t*rng.uniform(-8,8))%W; y=(rng.randrange(H)-t*rng.uniform(4,18))%H
             r=rng.choice([1,2,3]);d.ellipse((x-r,y-r,x+r,y+r),fill=(210,181,105,110))
@@ -129,16 +129,25 @@ def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None):
             x=max(36,min(x,int(W-36-tw)))
             y=max(260,min(y,890))
             label(d,item["label"],x,y,(122,230,188))
-    center(d,fiction_label or 'MYZTERIOUZ AI',85,17,(211,221,197))
-    for i,s in enumerate(wrap(d,beat['headline'],39,640)):center(d,s,132+i*45,39,GOLD)
+    if fiction_label or not cinematic:center(d,fiction_label or 'MYZTERIOUZ AI',85,17,(211,221,197))
+    if not cinematic or idx==3:
+        for i,s in enumerate(wrap(d,beat['headline'],39,640)):center(d,s,132+i*45,39,GOLD)
     # Timed, readable phrase captions. No deliberately illegible save traps.
     caption=beat['caption']; lines=wrap(d,caption,34,600)
     top=1010
     for i,s in enumerate(lines):center(d,s,top+i*44,34)
     # Progress indicator; avoid placing essential text within bottom UI chrome.
-    d.rounded_rectangle((65,1167,655,1174),3,fill=(50,62,59))
-    d.rounded_rectangle((65,1167,65+590*t/beats[-1]['end'],1174),3,fill=GOLD)
+    if not cinematic:
+        d.rounded_rectangle((65,1167,655,1174),3,fill=(50,62,59))
+        d.rounded_rectangle((65,1167,65+590*t/beats[-1]['end'],1174),3,fill=GOLD)
     return im.convert('RGB')
+def transition_frame(current, previous, transition, elapsed):
+    if transition=="dissolve" and previous is not None and elapsed<.3:
+        return Image.blend(previous,current,ease(elapsed/.3))
+    if transition=="color_reveal" and elapsed<.45:
+        return Image.blend(ImageOps.grayscale(current).convert("RGB"),current,ease(elapsed/.45))
+    return current
+
 def load_plates(path):
     with Image.open(path) as source:
         source=source.convert("RGB");sw,sh=source.size
@@ -153,13 +162,16 @@ def main():
     fps=12 if a.preview else FPS;duration=episode['duration'];out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
     cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-    decoder=None;last=None
+    decoder=None;last=None;previous=None;last_bg=None
+    cinematic=bool(episode.get('production'))
+    transitions={s['beat']:s['transition'] for s in episode.get('motion',{}).get('shots',[])}
     try:
         for n in range(round(duration*fps)):
             t=n/fps
             i=next((j for j,b in enumerate(episode['beats'],1) if b['start']<=t<b['end']),len(episode['beats']))
             beat=episode['beats'][i-1];bg=None
             if i!=last:
+                previous=last_bg
                 if decoder:
                     decoder.stdout.close();decoder.terminate();decoder.wait();decoder=None
                 if clips and beat['plate']!=3:
@@ -169,7 +181,9 @@ def main():
                 raw=decoder.stdout.read(W*H*3)
                 if len(raw)!=W*H*3:raise ValueError('motion clip ended early')
                 bg=Image.frombytes('RGB',(W,H),raw)
-            proc.stdin.write(render_frame(plates,episode['beats'],t,episode.get('scene'),background=bg,fiction_label=fiction).tobytes())
+                last_bg=bg
+                if cinematic:bg=transition_frame(bg,previous,transitions.get(i,'cut'),t-beat['start'])
+            proc.stdin.write(render_frame(plates,episode['beats'],t,episode.get('scene'),background=bg,fiction_label=fiction,cinematic=cinematic).tobytes())
     finally:
         if decoder:
             decoder.stdout.close();decoder.terminate();decoder.wait()

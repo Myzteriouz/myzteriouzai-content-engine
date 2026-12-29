@@ -6,6 +6,7 @@ user-configured local tool); the repo never invents credentials or claims a rend
 from pathlib import Path
 from factory.pipeline import digest
 from factory.styles import styled_prompt
+from factory.production import production_prompt,direction
 
 def generation_requests(plan):
     e=plan["episode"];d=e.get("scene",{})
@@ -17,8 +18,11 @@ def generation_requests(plan):
       "publish_allowed":False
     }
     if e.get("motion"):
-        result["image"]={"requires":"gate1_plan_approval","kind":"individual_storyboard_stills","shots":[{"beat":s["beat"],"prompt":styled_prompt(s,"still_prompt"),"style_id":s["style_id"],"filename":f"beat-{s['beat']:02d}.png","aspect_ratio":"9:16"} for s in e["motion"]["shots"]]}
+        result["image"]={"requires":"gate1_plan_approval","kind":"individual_storyboard_stills","shots":[{"beat":s["beat"],"prompt":styled_prompt(s,"still_prompt")+(production_prompt(e,s["beat"]) if e.get("production") else ""),"style_id":s["style_id"],"filename":f"beat-{s['beat']:02d}.png","aspect_ratio":"9:16"} for s in e["motion"]["shots"]]}
         result["motion"]={"requires":"gate2_explicit_approval","request_command":"python -m factory.orchestrate motion-requests","no_still_pan_fallback":True}
+    if e.get("production"):
+        result["production_mode"]=e["production"]["mode"]
+        result["motion"]["routes"]=[direction(e,s["beat"]) for s in e["motion"]["shots"]]
     return result
 def receipt(plan,plates,voice,provider,source,reviewer=None):
     if source not in {"own_recording","directed_synthetic"}:raise ValueError("robotic fallback rejected")

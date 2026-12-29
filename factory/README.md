@@ -1,4 +1,6 @@
 # Cinematic factory v1 — draft only
+
+> **V7 precedence:** [Anime production director](../anime-production-director.md) and the V7 runbook supersede all older whiteboard, stock, static-pan, mandatory-nature, and two-gate defaults. Genre and production mode are independent. Three exact approval gates remain mandatory.
 The first episode uses three original AI-generated visual plates, kinetic composition, timed synthetic narration and an animated technical overlay. This is a 2.5D cinematic reel, not photorealistic 3D character animation. The interactive world in world/index.html is a separate lightweight, perspective-projected simulation.
 
 ## Run
@@ -61,3 +63,61 @@ See animation-style-director.md and factory/styles.py. Art style is separate fro
 
 ## v6 — Mystery and Imagination Studio
 The 29 independent genre choices and seed queue are in factory/genres.py. Fictional microfilms, documented mysteries and technical explainers have different validation paths. Fiction is not forced to use AI news, citations, nature, or a diagram. It needs a fictional premise, genre, thought-provoking question, original story ending, consistent fictional label and reflective caption. Documented mysteries require evidence and a reconstruction label; no invented claims or certainty. Use `python -m factory.daily mysteries --history drafts --limit 5 --out drafts/MYSTERIES.json` then the existing daily draft command with --trends pointing to that file and a configured model gateway. Gate 1 storyboard plan, Gate 2 exact still/script/caption, Gate 3 exact MP4/caption remain mandatory. Read mystery-story-director.md. No automatic publishing.
+
+## V7 — Anime Production Engine (current)
+Pick animation mode before planning (ask the user when ambiguous):
+`python -m factory.daily draft --trends TOPICS.json --out-dir drafts/QUEUE --production-mode hybrid_anime`.
+Choices: `anime_2d`, `anime_3d`, `hybrid_anime`, `cinematic_realism`. If omitted: hybrid
+for fiction, realism otherwise. New daily drafts run a dedicated structured production
+director. Old v6 plans can be read for reference but cannot be built; re-plan and reapprove.
+The original art preset, genre and production technique remain separate.
+
+Gate 1 binds the script, cast bible, production mode, shot action, route, acting,
+expressions, framing, lens, lighting, environment/VFX, transitions and code hashes.
+Generate actual stills and show script and production direction for Gate 2. No motion
+or voice production before explicit approval. After Gate 2 the motion requests
+include mode, cast, route and shot directions. The authorized host or artist produces
+actual clips; no provider is invoked automatically. A local artist may use a trusted
+original .blend containing prepared meshes, rig/weights, shape keys, camera, lights,
+materials and environments. No automatic model, drawing, rig, outline or environment
+generation is promised. All four modes may use prepared Blender assets or externally
+animated clips; 2D may use layered flat rigs, hybrid may use painted character planes,
+3D anime may use cel materials, realism retains existing realistic materials.
+
+For the gated Blender command in v5, use a V7 keyframe spec containing
+`production_mode`, `storyboard_sha256`, `beat`, `duration`, and `tracks`.
+Each track specifies kind, object, optional target (bone/shape key), interpolation
+(BEZIER/LINEAR/CONSTANT), and ordered keys. Examples (adapt names and time to
+the actual approved shot):
+```json
+{
+  "production_mode": "anime_3d",
+  "storyboard_sha256": "<approved exact storyboard hash>",
+  "beat": 1,
+  "duration": 3,
+  "tracks": [
+    {"kind":"bone","object":"TravelerRig","target":"forearm.L","keys":[{"time":0,"rotation_euler":[0,0,0]},{"time":2,"rotation_euler":[0,0.7,0]}]},
+    {"kind":"shape_key","object":"Face","target":"Blink","keys":[{"time":0,"value":0},{"time":1,"value":1},{"time":1.2,"value":0}]},
+    {"kind":"camera","object":"Camera","keys":[{"time":0,"lens":35},{"time":3,"lens":50}]}
+  ],
+  "toon_materials":[{"name":"Coat","colors":[[0.06,0.1,0.2],[0.2,0.4,0.6],[0.7,0.8,0.9]]}]
+}
+```
+Object/bone channels: location, rotation_euler in radians, scale. Shape key:
+value 0–1. Camera: location, rotation_euler, lens in mm. Light: location,
+rotation_euler, energy. Toon conversion is opt-in (Eevee, not realism); outlines
+and deformation quality depend on the prepared scene. Character shots require
+changing bone/shape-key tracks, camera/light-only tracks fail. The artist must
+inspect the actual motion and ensure the rig affects the visible character.
+
+For each clip receipt after actual human viewing, add the manifest keys from v5
+plus `production_mode`, planned `route`, `producer`, specific `quality_notes`
+and `quality_reviews` with explicit pass/reject for acting, identity, style,
+cinematography, continuity, artifacts and story_alignment. These are human
+review assertions, not automated approvals. Automated video samples catch obvious
+static clips; the final build also decodes and measures input and embedded audio
+to reject missing/near-silent or prematurely ended narration. The cinematic
+compositor drops generic repeated motes, headings and progress bars for V7;
+dissolve and color reveal are implemented at beat boundaries, cut/match cut are
+hard cuts (visual matching comes from asset direction). All actual clips still
+need human review. Gate 3 approves the exact MP4 and caption; never auto-post.

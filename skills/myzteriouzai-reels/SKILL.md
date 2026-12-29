@@ -1,4 +1,6 @@
 # Skill: myzteriouzai-reels
+
+> **V7 precedence:** [Anime production director](../../anime-production-director.md) and the V7 runbook supersede all older whiteboard, stock, static-pan, mandatory-nature, and two-gate defaults. Genre and production mode are independent. Three exact approval gates remain mandatory.
 Make 22-28s whiteboard explainer reels for @myzteriouzai. Single source of truth: ../../myzteriouzai-reels-engine.md — read first.
 No guaranteed viral. Signals: 3s hold >65%, loop >100%, shares/reach >2-3%, saves/reach >3-4%.
 Ditch stock+robotic TTS. Dark canvas, diagram pops synced to voice every 1.5-2s, zoom active box, arrows draw, bold yellow/white word captions.

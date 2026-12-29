@@ -7,6 +7,8 @@ import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
 from factory.pipeline import validate, review, digest, validate_educational_caption,validate_mystery_caption
 from factory.genres import validate_genre
+from factory.production import validate_production, direction
+from factory.quality import audio_diagnostics
 from factory.motion import validate_motion,source_hash,requests,verify_clips
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,8 +33,18 @@ def plan(episode):
     if episode.get("motion"):
         profile=voice.get("voice_profile",{})
         require(profile.get("gender")=="male" and profile.get("register")=="medium_low" and profile.get("tone")=="warm_soothing" and 1.10<=profile.get("pace_multiplier",0)<=1.15,"deep soothing male voice profile required")
+    if episode.get("production"):
+        validate_production(episode)
     skills={s:digest(ROOT/s) for s in SKILLS}
+    if episode.get("production"):
+        for asset in ("anime-production-director.md","factory/production.py","factory/animate.py",
+                      "factory/motion.py","renderer/blender_keyframes.py","renderer/cinematic_reel.py",
+                      "factory/providers.py","factory/orchestrate.py","factory/quality.py","factory/pipeline.py"):
+            skills[asset]=digest(ROOT/asset)
     stages=["topic_and_claim_review","world_and_metaphor","animation_art_direction","motion_choreography","technical_visual_alignment","hook_and_script","educational_caption","human_voice_direction","gate1_script_approval","visual_assets","gate2_script_images_and_caption_approval","motion_assets","human_motion_review","voice_assets","human_voice_review","render","quality_checks","gate3_exact_video_caption_approval"]
+    if episode.get("production"):
+        stages.insert(stages.index("gate1_script_approval"),"character_and_cinematic_production_direction")
+        stages.insert(stages.index("human_motion_review"),"v7_shot_quality_review")
     packet={"episode":episode,"direction_file_hashes":skills,"stages":stages,"status":"awaiting_gate1","publish_allowed":False}
     packet["plan_sha256"]=hash_obj(packet)
     return packet
@@ -69,8 +81,8 @@ def storyboard(episode,plates,gate1,out):
             bg=None
             if source is None and b["plate"]!=3:
                 with Image.open(Path(plates)/f"beat-{i+1:02d}.png") as im:bg=im.convert("RGB")
-            render_frame(source,episode["beats"],t,episode.get("scene"),background=bg,fiction_label=fiction).save(path)
-            frames.append({"beat":i+1,"timestamp":t,"start":b["start"],"end":b["end"],"headline":b["headline"],"script":b["caption"],"image":name,"image_sha256":digest(path),"motion_direction":motions.get(i+1)})
+            render_frame(source,episode["beats"],t,episode.get("scene"),background=bg,fiction_label=fiction,cinematic=bool(episode.get("production"))).save(path)
+            frames.append({"beat":i+1,"timestamp":t,"start":b["start"],"end":b["end"],"headline":b["headline"],"script":b["caption"],"image":name,"image_sha256":digest(path),"motion_direction":motions.get(i+1),"production_direction":direction(episode,i+1) if episode.get("production") and i+1 in motions else None})
     result={"plan_sha256":packet["plan_sha256"],"visual_sha256":visual_sha,"renderer_sha256":digest(ROOT/"renderer/cinematic_reel.py"),"frames":frames,"art_direction":episode.get("art_direction"),"instagram_caption":episode["caption"],"status":"awaiting_gate2_storyboard_approval","publish_allowed":False}
     result["storyboard_sha256"]=hash_obj(result)
     (out/"storyboard.json").write_text(json.dumps(result,indent=2,ensure_ascii=False)+"\n")
@@ -104,9 +116,11 @@ def build(episode,plates,voice,voice_manifest,gate1,output,*,storyboard_dir=None
     require(storyboard_dir is not None,"Gate 2: storyboard directory required")
     storyboard_sha=verify_storyboard(episode,plates,storyboard_dir,gate2,packet["plan_sha256"])
     require(episode.get("motion"),"legacy still-pan episode; re-plan with real motion before production")
+    require(episode.get("production"),"legacy motion plan; regenerate with v7 production mode")
     require(motion_manifest is not None,"approved motion assets required")
     clips=verify_clips(episode,motion_manifest,packet["plan_sha256"],storyboard_sha)
     check_voice_manifest(voice_manifest,voice,packet["plan_sha256"],episode["voice_direction"]["voice_profile"])
+    audio_diagnostics(voice,episode["duration"])
     output=Path(output).resolve()
     output.parent.mkdir(parents=True,exist_ok=True)
     # Render to a temporary file, then atomically promote after validation.
@@ -116,8 +130,9 @@ def build(episode,plates,voice,voice_manifest,gate1,output,*,storyboard_dir=None
     clips_path=output.with_suffix(".motion-clips.json");clips_path.write_text(json.dumps(clips))
     subprocess.run([sys.executable,str(ROOT/"renderer/cinematic_reel.py"),"--motion-clips",str(clips_path),"--plates",str(Path(plates).resolve()),"--voice",str(Path(voice).resolve()),"--episode",str(ep),"--output",str(temp)],check=True)
     pack=review(episode,temp)
+    pack["audio_diagnostics"]=audio_diagnostics(temp,episode["duration"])
     subprocess.run(["ffmpeg","-v","error","-i",str(temp),"-f","null","-"],check=True)
-    pack.update(storyboard_sha256=storyboard_sha,plan_sha256=packet["plan_sha256"],voice_sha256=digest(voice),visual_sha256=source_hash(episode,plates),motion_manifest_sha256=hash_obj(motion_manifest),motion_review=motion_manifest["human_motion_review"],voice_review=voice_manifest)
+    pack.update(production_mode=episode["production"]["mode"],production_quality_review="pass",storyboard_sha256=storyboard_sha,plan_sha256=packet["plan_sha256"],voice_sha256=digest(voice),visual_sha256=source_hash(episode,plates),motion_manifest_sha256=hash_obj(motion_manifest),motion_review=motion_manifest["human_motion_review"],voice_review=voice_manifest)
     temp.replace(output)
     output.with_suffix(".review.json").write_text(json.dumps(pack,indent=2)+"\n")
     return pack
@@ -135,6 +150,7 @@ def main():
         packet=storyboard(episode,args.plates,args.gate1,args.out)
     elif args.action=="motion-requests":
         p=plan(episode);require(args.gate1==p["plan_sha256"],"Gate 1 approval missing")
+        require(episode.get("production"),"re-plan with v7 production mode before requesting motion")
         h=verify_storyboard(episode,args.plates,args.storyboard_dir,args.gate2,p["plan_sha256"])
         packet=requests(episode,p["plan_sha256"],h);Path(args.out).write_text(json.dumps(packet,indent=2)+"\n")
     else:

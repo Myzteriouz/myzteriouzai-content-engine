@@ -1,5 +1,7 @@
 # myzteriouzai-content-engine
 
+> **V7 precedence:** [Anime production director](./anime-production-director.md) and the V7 runbook supersede all older whiteboard, stock, static-pan, mandatory-nature, and two-gate defaults. Genre and production mode are independent. Three exact approval gates remain mandatory.
+
 Private content engine for Instagram **@myzteriouzai** — AI agents explained simply. I teach you how to build AI agents & solutions.
 
 ## What is here
@@ -59,3 +61,18 @@ Eleven original style presets are integrated independently of world selection, i
 
 ## v6 — Mystery and Imagination Studio
 29 genres, 27 original mystery premises, and distinct fiction/documented mystery/technical execution routes. Fiction does not require invented evidence or a technical diagram; label imagined content, maintain factual boundaries, motion, reflective caption, and all three approval gates. See `mystery-story-director.md`, `factory/genres.py`, `factory/README.md`.
+
+## V7 — Anime Production Engine
+Four production modes: 2D anime, 3D cel-shaded anime, hybrid anime (fiction default)
+and cinematic realism. New daily drafts have a character bible and per-beat acting,
+framing, camera, lighting and effects direction. Original prepared Blender scenes
+can animate bones, facial shape keys, camera optics and lighting with optional
+toon materials. Authorized external animation/artist clips are also accepted
+after Gate 2. The compositor uses planned transitions rather than generic
+particles. Seven human shot-quality criteria plus automated motion and audio
+diagnostics are required; no auto-post. See [V7 runbook](factory/README.md) and
+[production direction](anime-production-director.md). This is a production
+pipeline, not a pretrained text-to-anime video model.
+
+Validation: `python -m unittest discover -s tests -v`; optional local Blender
+4.3 smoke test: `blender -b -t 2 --python-exit-code 1 --python tests/blender_smoke.py`.

@@ -1,5 +1,7 @@
 # Instructions — @myzteriouzai reels
 
+> **V7 precedence:** [Anime production director](./anime-production-director.md) and the V7 runbook supersede all older whiteboard, stock, static-pan, mandatory-nature, and two-gate defaults. Genre and production mode are independent. Three exact approval gates remain mandatory.
+
 **Single source of truth: [`myzteriouzai-reels-engine.md`](myzteriouzai-reels-engine.md)** (Ankit, 29 Dec 2026). Short operating version; engine file wins on conflict.
 
 ## Honest rule

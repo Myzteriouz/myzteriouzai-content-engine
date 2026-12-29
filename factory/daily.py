@@ -5,6 +5,7 @@ from factory.intelligence import fetch_feeds,parse_feed,rank,Feedback
 from factory.agents import creative_pipeline,configured_gateway
 from factory.providers import generation_requests
 from factory.genres import idea_topics,GENRES
+from factory.production import MODES
 
 def write_new(path,obj):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
@@ -14,7 +15,7 @@ def main():
     p=argparse.ArgumentParser();s=p.add_subparsers(dest="action",required=True)
     a=s.add_parser("trends");a.add_argument("--config",required=True);a.add_argument("--fixture");a.add_argument("--history");a.add_argument("--out",required=True)
     a=s.add_parser("mysteries");a.add_argument("--history");a.add_argument("--genre",choices=GENRES);a.add_argument("--limit",type=int,default=5);a.add_argument("--out",required=True)
-    a=s.add_parser("draft");a.add_argument("--trends",required=True);a.add_argument("--out-dir",required=True);a.add_argument("--limit",type=int,default=1)
+    a=s.add_parser("draft");a.add_argument("--trends",required=True);a.add_argument("--out-dir",required=True);a.add_argument("--limit",type=int,default=1);a.add_argument("--production-mode",choices=MODES)
     a=s.add_parser("metrics");a.add_argument("--db",required=True);a.add_argument("--input");a.add_argument("--out",required=True)
     args=p.parse_args()
     if args.action=="trends":
@@ -34,10 +35,15 @@ def main():
         for topic in data["trends"][:args.limit]:
             folder=Path(args.out_dir)/topic["id"];target=folder/"plan.json"
             files=("plan.json","episode.json","generation_requests.json")
+            mode=args.production_mode or ("hybrid_anime" if topic.get("mode")=="fiction" else "cinematic_realism")
             if folder.exists():
-                if all((folder/name).is_file() for name in files):continue
+                if all((folder/name).is_file() for name in files):
+                    existing=json.loads((folder/"episode.json").read_text())
+                    if existing.get("production",{}).get("mode")!=mode:
+                        raise ValueError(f"existing queue uses another production mode; use a new queue: {folder}")
+                    continue
                 raise ValueError(f"incomplete existing queue: {folder}")
-            result=creative_pipeline(topic,provider)
+            result=creative_pipeline(topic,provider,mode)
             folder.parent.mkdir(parents=True,exist_ok=True)
             temp=Path(tempfile.mkdtemp(prefix=".draft-",dir=folder.parent))
             try:

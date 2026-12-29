@@ -50,6 +50,7 @@ def approved(pack, video, caption, human_confirmation):
     fingerprint=pack['video_sha256']+':'+pack['caption_sha256']
     return (human_confirmation==fingerprint and pack['status']=='awaiting_human_approval'
             and pack.get('voice_review',{}).get('human_listening_review')=='pass'
+            and (not pack.get('production_mode') or (pack.get('production_quality_review')=='pass' and bool(pack.get('audio_diagnostics'))))
             and bool(pack.get('plan_sha256')) and bool(pack.get('storyboard_sha256')) and bool(pack.get('motion_manifest_sha256')) and pack.get('motion_review')=='pass' and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
             and hashlib.sha256(caption.encode()).hexdigest()==pack['caption_sha256'])
 def metrics(reach,shares,saves,avg_watch,duration):

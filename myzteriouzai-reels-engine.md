@@ -1,4 +1,6 @@
 Update the repo There is no single setting, script, or tool that can force a reel to hit a million views—anyone promising a guaranteed viral hack is selling snake oil. What you can force is the exact set of psychological and algorithmic triggers that push a reel past its initial test audience (200–500 views) into the 10k, 100k, and 1M+ tiers.
+
+> **V7 precedence:** [Anime production director](./anime-production-director.md) and the V7 runbook supersede all older whiteboard, stock, static-pan, mandatory-nature, and two-gate defaults. Genre and production mode are independent. Three exact approval gates remain mandatory.
 Looking at your current pipeline, one thing in your plan will actively block a million views right now: MoneyPrinterTurbo’s default Pexels stock footage + robotic TTS look. On Instagram in 2026, viewers recognize "faceless stock-footage AI slop" in under 0.5 seconds and swipe immediately. That tanks your 3-second retention, which kills distribution before the algorithm ever tests your content on a wider crowd.
 If you want a realistic shot at breakout reach while keeping your budget near ₹0, shift your effort from automating stock footage to engineering retention, re-watches, and DM shares.
 1. The 4 Signals That Actually Unlock 1M Views
