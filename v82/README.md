@@ -90,3 +90,10 @@ Includes synthetic, non-private fixtures; V8.2 hash/route/timeline/paid
 policy rejection, original narrative preservation, camera and cast direction
 checks, moving ink treatment, audio content, missing-frame rejection,
 and existing V8 regression. Review the actual proof with the operator.
+
+## 4. Mandatory V8.2 shot gate before review-only assembly
+
+For actual approved video jobs, run one beat at a time and use the
+[fail-closed motion gate and guarded assembly](MOTION_GATE.md). Do not treat
+high pixel motion or a decoded video as evidence of identity, valid acting,
+or final approval. The original proof remains a separate demonstration.
