@@ -7,6 +7,7 @@ Private content engine for Instagram **@myzteriouzai** — AI agents explained s
 - `creative-metaphor-director.md` — nature-bridge skill: AI concept → natural system, runs after topic pick, before hook-and-script
 - `voice-director.md` — voice skill: playful, classy, calm-confident delivery; voice pass after hook-and-script, before TTS/recording
 - `human-realism-layer.md` — realism add-on for voice-director: micro-cues, anti-AI phrasing, room tone; runs with voice pass
+- `human-video-layer.md` — human-like video add-on: tactile ink/paper visuals, real anchor, hybrid shooting blueprint; pairs with creative-metaphor-director + human-realism-layer, runs at render
 - `skills/myzteriouzai-reels/SKILL.md` — agent skill: how to make each reel
 - `INSTRUCTIONS.md` — rules, format, approval gate
 - `config.optimised.json` — machine config

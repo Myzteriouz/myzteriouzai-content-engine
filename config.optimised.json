@@ -59,7 +59,47 @@
   },
   "visuals": {
     "default": "dark canvas clean diagram whiteboard",
-    "banned_default": "Pexels stock + robotic TTS"
+    "banned_default": "Pexels stock + robotic TTS",
+    "human_video_layer": {
+      "file": "human-video-layer.md",
+      "pairs_with": [
+        "creative-metaphor-director.md",
+        "human-realism-layer.md"
+      ],
+      "feel": "hand-crafted, tactile, alive; not sterile software/AI renders",
+      "imperfect_craft": "pen wobble, ink bleed, paper grain, hand-drawn arrows over razor-sharp neon vector",
+      "camera": "subtle handheld micro-drift, natural focus shifts, real depth of field; no flat slides, never shaky",
+      "pauses": "intentional frame holds; no animation churn every 0.4s",
+      "real_anchor_per_reel": "desk shot, real notebook page, coffee mug, or own 2s intro/outro",
+      "tactile_base": {
+        "palette": "#0E1116-#141820 dark charcoal paper/slate",
+        "texture": "subtle tooth/grain, ink-style borders",
+        "nature_aesthetic": "editorial field-guide / botanical-ink / macro documentary, not hyper-glossy 3D"
+      },
+      "hand_drawn_motion": {
+        "easing": "organic, slight overshoot/settle, not robotic linear",
+        "connectors": "marker/fountain-pen tracing",
+        "notes": "secondary notes slightly off-axis like margin annotations"
+      },
+      "anti_slop": [
+        "repetitive AI zoom-ins",
+        "melting morphs",
+        "plastic skin textures",
+        "constant particle/glow spam",
+        "cluttered text overlays"
+      ],
+      "callouts_max_per_beat": 4,
+      "hybrid_blueprint": {
+        "cold_open_0_3s": "real desk/hand/notebook shot or tight human-in-frame line",
+        "build_3_20s": "tactile nature-to-AI infographic, ink reveals, dimmed inactive nodes, subtle SFX",
+        "close_20_25s": "hold clean Saveable Map, calm human sign-off, optional PiP anchor"
+      },
+      "pre_export_check": [
+        "credible paused on a random frame?",
+        "motion clarifies the analogy, not distracts?",
+        "disclosure and no-client/no-Scorecard rules intact?"
+      ]
+    }
   },
   "voice": {
     "default": "Edge/Kokoro",
@@ -189,7 +229,7 @@
     "voice-director pass",
     "human-realism-layer pass",
     "gate1 metaphor+script+voice approval",
-    "diagram-animator+AI visual layer",
+    "diagram-animator+AI visual layer with human-video-layer direction",
     "gate2 exact MP4+caption approval",
     "post",
     "log 4 signals"
