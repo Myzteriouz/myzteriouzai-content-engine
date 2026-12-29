@@ -23,7 +23,8 @@ class TestIntegrations(unittest.TestCase):
     def fake(self,stage,system,data):
         if stage=='research':return {'claims':['Evidence from fixture'], 'source_ids':[self.topic['id']],'risk_notes':[]}
         if stage=='metaphor':return {'metaphor':'ant colony','limitation':'not identical','visual_plan':['scene'],'mappings':['scout=search']}
-        if stage=='script':return copy.deepcopy(self.e)
+        if stage=='script':
+            e=copy.deepcopy(self.e);e['caption']+='\nSource: '+self.topic['url'];return e
         if stage=='voice':return {'beats':self.e['beats'],'voice_direction':self.e['voice_direction']}
         return {'plates_prompt':'Three nature scenes','shot_list':['macro'],'diagram':{'nodes':[{'id':'a','label':'INPUT','slot':0},{'id':'b','label':'RESULT','slot':5}],'edges':[['a','b']]},'overlays':[]}
     def test_pipeline_and_requests(self):

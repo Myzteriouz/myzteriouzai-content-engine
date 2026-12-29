@@ -10,7 +10,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 STAGES=(
  ("research","Summarize only supplied evidence, list claims and qualifications, cite source IDs. Return {claims:[string],source_ids:[string],risk_notes:[string]}."),
  ("metaphor","Design one accurate visual analogy and identify its limits. Return {metaphor:string,mappings:[string],limitation:string,visual_plan:[string]}."),
- ("script","Write timed 22-28 second reel beats, 65-75 words when natural, near-dark cold open first 2s, clear CTA. Use exactly account @myzteriouzai and AI disclosure. Return {id:string,account:string,title:string,duration:number,caption:string,claims:[string],beats:[{start:number,end:number,plate:number,headline:string,caption:string}],retention:{cold_open_seconds:2}}."),
+ ("script","Write timed 22-28 second reel beats, 65-75 words when natural, near-dark cold open first 2s, clear CTA. Create an informative Instagram caption (100–220 words, <=2200 characters): opening hook, separate How it works:, Example:, Keep in mind:, Takeaway: sections with real technical detail beyond the voice script, one CTA, AI disclosure and up to five hashtags. Ground the additional information and include the supplied source URL; never invent references. Use exactly account @myzteriouzai and AI disclosure. Return {id:string,account:string,title:string,duration:number,caption:string,claims:[string],beats:[{start:number,end:number,plate:number,headline:string,caption:string}],retention:{cold_open_seconds:2}}."),
  ("voice","Rewrite speech conversationally without changing claims or timeline; use <=2 subtle cues, no robotic fallback. Return {beats:[{start:number,end:number,plate:number,headline:string,caption:string}],voice_direction:{layer:'human-realism-layer.md',director:'voice-director.md',style:string,micro_cues:[string],synthetic_voice:true,approval_required:true}}."),
  ("scene","Design a triptych prompt covering the three plate scenes, technical overlay and camera beats. Return {plates_prompt:string,shot_list:[string],accessibility_notes:[string],diagram:{nodes:[{id:string,label:string,slot:integer 0-5}],edges:[[node_id,node_id]]},overlays:[{plate:1 or 2,label:string,x:number 0.05-0.8,y:number 0.25-0.7,start:number}]}. Use 2-6 unique slots and node IDs, concise labels of at most 15 characters, edges only referring to existing nodes, maximum three overlays per plate. The last beat must use plate 3 for the diagram.")
 )
@@ -60,6 +60,7 @@ def creative_pipeline(topic,provider):
             if not out.get("limitation") or not out.get("visual_plan"):raise ValueError("metaphor not bounded")
         if stage=="script":
             out["claims"]=outputs["research"]["claims"];validate(out)
+            if topic["url"] not in out["caption"]:raise ValueError("educational caption missing evidence URL")
             if out.get("retention",{}).get("cold_open_seconds")!=2:raise ValueError("dark opening missing")
         if stage=="voice":
             if len(out.get("voice_direction",{}).get("micro_cues",[]))>2:raise ValueError("too many cues")

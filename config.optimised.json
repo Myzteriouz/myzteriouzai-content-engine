@@ -218,21 +218,26 @@
       "loops=spider web repair"
     ],
     "gates": {
-      "gate1": "Ankit approves metaphor + script",
-      "gate2": "Ankit approves final MP4"
+      "gate1": "Ankit approves plan",
+      "gate2": "Ankit approves script + actual images + educational caption",
+      "gate3": "Ankit approves exact MP4 + caption"
     }
   },
   "workflow": [
     "topic",
-    "creative-metaphor-director",
-    "hook-and-script",
-    "voice-director pass",
-    "human-realism-layer pass",
-    "gate1 metaphor+script+voice approval",
-    "diagram-animator+AI visual layer with human-video-layer direction",
-    "gate2 exact MP4+caption approval",
-    "post",
-    "log 4 signals"
+    "research",
+    "metaphor",
+    "script + educational caption",
+    "voice direction",
+    "Gate 1: plan approval",
+    "static images and storyboard",
+    "Gate 2: exact script/images/caption approval",
+    "directed narration",
+    "human listening review",
+    "gated video render and quality checks",
+    "Gate 3: exact video + caption approval",
+    "separately authorized manual post",
+    "real metrics"
   ],
   "retention": {
     "cold_open_seconds": 2,
@@ -241,7 +246,7 @@
   "orchestration": {
     "entrypoint": "python -m factory.orchestrate",
     "voice_quality_gate": "human listening review required; offline robotic fallback rejected",
-    "approval": "gate1 exact plan + gate2 exact video/caption",
+    "approval": "Gate 1 plan; Gate 2 exact script, still images and educational caption; human voice review; Gate 3 exact MP4 and caption",
     "publish_allowed": false,
     "daily": {
       "entrypoint": "python -m factory.daily",
@@ -256,6 +261,23 @@
       "providers": "explicitly configured model gateway and authorized host media connectors",
       "scheduler": "external host",
       "publication": "manual exact approval only"
+    },
+    "storyboard": {
+      "required": true,
+      "entrypoint": "python -m factory.orchestrate storyboard",
+      "no_video_or_voice_before_approval": true
+    },
+    "educational_caption": {
+      "minimum_words": 100,
+      "max_characters": 2200,
+      "sections": [
+        "How it works",
+        "Example",
+        "Keep in mind",
+        "Takeaway"
+      ],
+      "sources": "required for sourced topics",
+      "approval": "Gate 1 plan, Gate 2 storyboard, Gate 3 exact final"
     }
   }
 }

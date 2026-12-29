@@ -56,3 +56,9 @@ The first two seconds are a near-black cold open with a readable hook and an eme
 
 ## Cinematic factory v3 — daily draft orchestration
 Use `python -m factory.daily trends` for grounded topic discovery, `python -m factory.daily draft` to run five configured creative agents, and `python -m factory.daily metrics` for actual per-post feedback. The renderer accepts configurable technical graphs and overlays; all generation handoffs are draft-only. See `factory/README.md` for provider setup, commands and limitations. The v2 approval gates remain mandatory; no automatic posting or fabricated approval. External generation, analytics retrieval, and scheduling require an authorized host.
+
+
+## Mandatory v4 approval gates (current, supersedes older gate names)
+1. Gate 1: approve exact topic, claims, script, voice direction and educational caption plan.
+2. Produce only static images. Generate a per-beat storyboard with `python -m factory.orchestrate storyboard` and show each exact script line beside the actual still image, including dark hook and architecture payoff. Include the complete Instagram caption: deeper technical explanation, example, caveat, takeaway, CTA, AI disclosure, and source URLs where applicable. Gate 2: Ankit explicitly approves the exact storyboard and caption. No voice/video production or animated previews before this approval.
+3. Generate human-directed voice, obtain actual listening review, then use `factory.orchestrate build` with both approval hashes. Gate 3: Ankit approves exact final video and caption before any separately authorized publication. Any edit invalidates relevant approval. No auto-post or self-approval. See `factory/README.md` for commands.

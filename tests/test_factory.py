@@ -25,6 +25,8 @@ class TestFactory(unittest.TestCase):
             pack['voice_review']={'human_listening_review':'pass'};pack['plan_sha256']='reviewed-plan'
             self.assertFalse(approved(pack,f,cap,'yes'))
             self.assertFalse(approved(pack,f,cap+'edited',token))
+            self.assertFalse(approved(pack,f,cap,token))
+            pack['storyboard_sha256']='reviewed-storyboard'
             self.assertTrue(approved(pack,f,cap,token))
             f.write_bytes(b'changed');self.assertFalse(approved(pack,f,cap,token))
 if __name__=='__main__':unittest.main()

@@ -19,6 +19,17 @@ def validate(e):
     ensure(len(re.findall(r'#[A-Za-z0-9_]+',e['caption']))<=5,'too many hashtags')
     ensure(e['claims'],'fact check required')
     return True
+def validate_educational_caption(caption):
+    """Check structure, not truth; human technical review is still required."""
+    ensure(isinstance(caption,str) and 100<=len(caption.split()),"caption needs additional technical detail")
+    ensure(len(caption)<=2200,"caption exceeds 2200 characters")
+    sections=("How it works:","Example:","Keep in mind:","Takeaway:")
+    offsets=[caption.find(label) for label in sections]
+    ensure(offsets[0]>0 and all(a<b for a,b in zip(offsets,offsets[1:])),"caption missing educational sections")
+    for i,label in enumerate(sections):
+        end=offsets[i+1] if i+1<len(offsets) else len(caption)
+        ensure(len(caption[offsets[i]+len(label):end].split())>=8,"caption section lacks detail")
+    return True
 def review(e,video):
     validate(e)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(video)]))
@@ -33,7 +44,7 @@ def approved(pack, video, caption, human_confirmation):
     fingerprint=pack['video_sha256']+':'+pack['caption_sha256']
     return (human_confirmation==fingerprint and pack['status']=='awaiting_human_approval'
             and pack.get('voice_review',{}).get('human_listening_review')=='pass'
-            and bool(pack.get('plan_sha256')) and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
+            and bool(pack.get('plan_sha256')) and bool(pack.get('storyboard_sha256')) and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
             and hashlib.sha256(caption.encode()).hexdigest()==pack['caption_sha256'])
 def metrics(reach,shares,saves,avg_watch,duration):
     if min(reach,shares,saves,avg_watch)<0 or duration<=0: raise ValueError('invalid metrics')

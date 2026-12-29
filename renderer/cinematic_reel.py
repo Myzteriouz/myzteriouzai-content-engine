@@ -138,11 +138,14 @@ def render_frame(plates,beats,t,scene=None):
     d.rounded_rectangle((65,1167,655,1174),3,fill=(50,62,59))
     d.rounded_rectangle((65,1167,65+590*t/beats[-1]['end'],1174),3,fill=GOLD)
     return im.convert('RGB')
+def load_plates(path):
+    with Image.open(path) as source:
+        source=source.convert("RGB");sw,sh=source.size
+        if sw<18 or sh<2:raise ValueError("Invalid contact sheet")
+        return [source.crop((round(i*sw/3)+2,0,round((i+1)*sw/3)-2,sh)) for i in range(3)]
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plates',required=True);p.add_argument('--voice',required=True);p.add_argument('--episode',default='factory/episode.json');p.add_argument('--output',required=True);p.add_argument('--preview',action='store_true');a=p.parse_args()
-    episode=json.loads(Path(a.episode).read_text()); source=Image.open(a.plates).convert('RGB'); sw,sh=source.size
-    if sw<3 or sh<2: raise ValueError('Invalid contact sheet')
-    plates=[source.crop((round(i*sw/3)+2,0,round((i+1)*sw/3)-2,sh)) for i in range(3)]
+    episode=json.loads(Path(a.episode).read_text()); plates=load_plates(a.plates)
     fps=12 if a.preview else FPS;duration=episode['duration'];out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
     cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
