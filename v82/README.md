@@ -97,3 +97,9 @@ For actual approved video jobs, run one beat at a time and use the
 [fail-closed motion gate and guarded assembly](MOTION_GATE.md). Do not treat
 high pixel motion or a decoded video as evidence of identity, valid acting,
 or final approval. The original proof remains a separate demonstration.
+
+## Free GPU diagnostic fallback (PIA)
+
+See [PIA diagnostic preview](../zero_cost/PIA_PREVIEW.md) for the tested free
+Kaggle image-to-video experiment, raw flicker rejection and reference-locked
+color gate. This is not an approved V8.2 production renderer or assembly input.
