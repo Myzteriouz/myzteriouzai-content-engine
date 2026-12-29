@@ -76,3 +76,6 @@ pipeline, not a pretrained text-to-anime video model.
 
 Validation: `python -m unittest discover -s tests -v`; optional local Blender
 4.3 smoke test: `blender -b -t 2 --python-exit-code 1 --python tests/blender_smoke.py`.
+
+## V7.1 zero-cost optional execution
+See [the free-compute runbook](zero_cost/README.md) for hash-bound LTX-Video jobs, private Kaggle notebook, local reference-conditioned Chatterbox Nano narration, and review-only FFmpeg assembly. Free GPU availability is not guaranteed; no paid fallback.
