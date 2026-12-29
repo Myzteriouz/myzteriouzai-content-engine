@@ -24,3 +24,13 @@ Private content engine for Instagram **@myzteriouzai** — AI agents explained s
 Draft only. Exact video + caption approval before any post. No AI Test Scorecard. No client names. No paper claims. AI disclosure. Licensed audio via Instagram picker only. CTA: save/comment-keyword; ankitmistri.com bio/pinned only. No guaranteed-viral claims.
 
 Videos/media are not stored here (large binaries stay local).
+
+## Cinematic factory v1
+- `factory/README.md`: setup, rendering, testing and approval flow.
+- `factory/episode.json`: first ant-colony reel, timed captions and technical claims.
+- `renderer/cinematic_reel.py`: animated 9:16 motion graphics with generated plates and narration.
+- `factory/pipeline.py`: validation, SHA-256-bound draft review, and metrics.
+- `world/index.html`: interactive perspective-projected agent coordination simulation.
+- `tests/test_factory.py`: approval and validation tests.
+
+This version is still draft-only. Media and credentials remain outside the repo. The initial reel is 2.5D, while the world is an independent interactive model, not photorealistic animation. No new auto-post capability.

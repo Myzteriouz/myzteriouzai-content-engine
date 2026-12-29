@@ -1,0 +1,118 @@
+"""Render original 9:16 editorial motion graphics from three AI-generated plates.
+No external fetch, no publishing, no music. The supplied narration is required.
+"""
+import argparse, json, math, random, subprocess
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+
+W,H,FPS=720,1280,30
+GOLD=(255,202,116)
+WHITE=(248,248,240)
+FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+REG='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+def f(size,bold=True): return ImageFont.truetype(FONT if bold else REG,size)
+def ease(x): x=max(0,min(1,x)); return x*x*(3-2*x)
+def center(d,s,y,size,fill=WHITE,bold=True):
+    d.text((W//2,y),s,font=f(size,bold),fill=fill,anchor='mt',stroke_width=1,stroke_fill=(9,12,14))
+def wrap(d,s,size,width):
+    result=[]; current=''
+    for word in s.split():
+        proposed=(current+' '+word).strip()
+        if d.textlength(proposed,font=f(size))>width and current:
+            result.append(current); current=word
+        else: current=proposed
+    return result+[current]
+def label(d,s,x,y,fill=GOLD):
+    font=f(21); tw=d.textlength(s,font=font); pad=11
+    d.rounded_rectangle((x,y,x+tw+2*pad,y+42),radius=10,fill=(13,20,20,235),outline=fill,width=2)
+    d.text((x+pad,y+9),s,font=font,fill=fill)
+def line(d,points,progress,fill=GOLD):
+    for i in range(len(points)-1):
+        p,q=points[i:i+2]; u=max(0,min(1,progress*(len(points)-1)-i))
+        if u: d.line([p,(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u)],fill=fill,width=4)
+def plate_frame(plate,t,idx):
+    # Continuous camera drift through high-resolution source plates.
+    z=1.03+0.08*(0.5+0.5*math.sin(t*.25+idx))
+    scale=max(W/plate.width,H/plate.height)*z
+    ww,hh=round(plate.width*scale),round(plate.height*scale)
+    im=plate.resize((ww,hh),Image.Resampling.LANCZOS)
+    x=int((ww-W)*(.5+.27*math.sin(t*.19+idx)))
+    y=int((hh-H)*(.5+.20*math.cos(t*.22+idx)))
+    return im.crop((x,y,x+W,y+H)).convert('RGBA')
+def architecture(t):
+    im=Image.new('RGBA',(W,H),(9,20,22,255));d=ImageDraw.Draw(im)
+    for x in range(0,W,42): d.line((x,0,x,H),fill=(20,37,38),width=1)
+    for y in range(0,H,42): d.line((0,y,W,y),fill=(20,37,38),width=1)
+    nodes=[('GOAL',(360,300)),('SEARCH',(135,515)),('BUILD',(360,515)),('VERIFY',(585,515)),('SHARED STATE',(360,755)),('RESULT',(360,910))]
+    links=[((360,332),(360,395),(135,395),(135,477)),((360,332),(360,477)),((360,332),(360,395),(585,395),(585,477)),((135,553),(135,650),(360,650),(360,719)),((360,553),(360,719)),((585,553),(585,650),(360,650),(360,719)),((360,793),(360,873))]
+    for i,p in enumerate(links):
+        pr=ease((t-18.6-i*.21)/1.1);line(d,p,pr,fill=(75,147,133))
+        if pr>=.999:
+            j=(t*.9+i*.19)%1*(len(p)-1); k=min(int(j),len(p)-2);q=j-k
+            ax=p[k][0]+(p[k+1][0]-p[k][0])*q;ay=p[k][1]+(p[k+1][1]-p[k][1])*q
+            d.ellipse((ax-5,ay-5,ax+5,ay+5),fill=GOLD)
+    for i,(name,(x,y)) in enumerate(nodes):
+        if t<18.6+i*.23: continue
+        width=204 if name!='SHARED STATE' else 290
+        c=GOLD if i==0 or i==5 else (111,213,184)
+        d.rounded_rectangle((x-width//2,y-36,x+width//2,y+36),radius=15,fill=(18,40,41),outline=c,width=2)
+        d.text((x,y),name,font=f(22),fill=c,anchor='mm')
+    center(d,'A possible agent workflow',850,20,(170,200,191),False)
+    return im
+def render_frame(plates,beats,t):
+    beat=next((b for b in beats if b['start']<=t<b['end']),beats[-1]);idx=beat['plate']
+    im=architecture(t) if idx==3 else plate_frame(plates[idx],t,idx)
+    # Soft gradient only at text regions; body of the scene remains visible.
+    overlay=Image.new('RGBA',(W,H));d=ImageDraw.Draw(overlay)
+    for y in range(270):
+        a=round(200*(1-y/270)**1.5);d.line((0,y,W,y),fill=(3,8,8,a))
+    for y in range(970,H):
+        a=round(220*((y-970)/(H-970))**.8);d.line((0,y,W,y),fill=(3,8,8,a))
+    im=Image.alpha_composite(im,overlay);d=ImageDraw.Draw(im)
+    # Atmospheric motes and live data-path animation are original motion layers.
+    rng=random.Random(135)
+    if idx!=3:
+        for _ in range(28):
+            x=(rng.randrange(W)+t*rng.uniform(-8,8))%W; y=(rng.randrange(H)-t*rng.uniform(4,18))%H
+            r=rng.choice([1,2,3]);d.ellipse((x-r,y-r,x+r,y+r),fill=(210,181,105,110))
+    if idx==1:
+        points=[(530,275),(460,410),(330,530),(210,650),(340,810),(490,955)]
+        line(d,points,ease((t-3.5)/3.3),(238,181,86))
+        if t<7.2: label(d,'SCOUTS',365,300);label(d,'WORKERS',75,655)
+        else:
+            label(d,'PHEROMONE TRAIL',65,540)
+            for i in range(8):
+                u=((t*.48+i/8)%1)*(len(points)-1);k=min(int(u),len(points)-2);v=u-k
+                a,b=points[k:k+2];x=a[0]+(b[0]-a[0])*v;y=a[1]+(b[1]-a[1])*v
+                d.ellipse((x-5,y-5,x+5,y+5),fill=GOLD)
+    if idx==2:
+        for i,(name,x,y) in enumerate([('SEARCH',88,350),('BUILD',365,560),('VERIFY',125,795)]):
+            if t<14.8+i*.75:continue
+            label(d,name,x,y,(122,230,188))
+            d.line((x+50,y+43,x+65,y+87),fill=(122,230,188),width=2)
+    center(d,'MYZTERIOUZ AI  /  SYSTEMS IN NATURE',85,17,(211,221,197))
+    center(d,beat['headline'],132,39,GOLD)
+    # Timed, readable phrase captions. No deliberately illegible save traps.
+    caption=beat['caption']; lines=wrap(d,caption,34,600)
+    top=1010
+    for i,s in enumerate(lines):center(d,s,top+i*44,34)
+    # Progress indicator; avoid placing essential text within bottom UI chrome.
+    d.rounded_rectangle((65,1167,655,1174),3,fill=(50,62,59))
+    d.rounded_rectangle((65,1167,65+590*t/28,1174),3,fill=GOLD)
+    return im.convert('RGB')
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--plates',required=True);p.add_argument('--voice',required=True);p.add_argument('--episode',default='factory/episode.json');p.add_argument('--output',required=True);p.add_argument('--preview',action='store_true');a=p.parse_args()
+    episode=json.loads(Path(a.episode).read_text()); source=Image.open(a.plates).convert('RGB'); sw,sh=source.size
+    if sw<3 or sh<2: raise ValueError('Invalid contact sheet')
+    plates=[source.crop((round(i*sw/3)+2,0,round((i+1)*sw/3)-2,sh)) for i in range(3)]
+    fps=12 if a.preview else FPS;duration=episode['duration'];out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
+    cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+    try:
+        for n in range(round(duration*fps)):
+            proc.stdin.write(render_frame(plates,episode['beats'],n/fps).tobytes())
+    finally:
+        proc.stdin.close()
+    if proc.wait():raise RuntimeError('ffmpeg render failed')
+if __name__=='__main__': main()
