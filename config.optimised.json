@@ -198,8 +198,8 @@
   "creative_metaphor_director": {
     "file": "creative-metaphor-director.md",
     "runs": "after topic pick, before hook-and-script",
-    "formula": "nature bridge: 1 AI concept -> 1 surprising natural system, 3-4 mapped parts",
-    "hook_image": "nature first 0-2s, not software box",
+    "formula": "Mechanism-aligned world, nature optional",
+    "hook_image": "near-black original cinematic subject with readable hook",
     "payoff_morph_sec": [
       18,
       25
@@ -253,10 +253,13 @@
       "max_drafts_per_day": 5,
       "stages": [
         "research",
+        "world",
         "metaphor",
         "script",
         "voice",
-        "scene"
+        "scene",
+        "motion",
+        "alignment"
       ],
       "providers": "explicitly configured model gateway and authorized host media connectors",
       "scheduler": "external host",
@@ -278,6 +281,33 @@
       ],
       "sources": "required for sourced topics",
       "approval": "Gate 1 plan, Gate 2 storyboard, Gate 3 exact final"
+    },
+    "cinematic_world": {
+      "worlds": [
+        "nature",
+        "real_world",
+        "future_2090",
+        "cosmic",
+        "mythic_fantasy",
+        "surreal",
+        "direct_technology"
+      ],
+      "creative_team": "creative-world-team.md",
+      "motion_required": true,
+      "per_beat_stills": true,
+      "alignment_review": true,
+      "fiction_labels": true,
+      "blender": "original artist-prepared scene + approved keyframes",
+      "voice": {
+        "gender": "male",
+        "register": "medium_low",
+        "tone": "warm_soothing",
+        "pace_multiplier": [
+          1.1,
+          1.15
+        ],
+        "human_listening_review": true
+      }
     }
   }
 }

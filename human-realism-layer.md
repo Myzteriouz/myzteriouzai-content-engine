@@ -25,3 +25,6 @@ Deliver this with human-like realism: playful, classy, calm-confident.
 - Use at most 1–2 subtle micro-cues (brief breath, dry chuckle, or 0.3s beat).
 - Keep natural room presence (no harsh gating or announcer compression).
 - End calmly and wryly—zero salesy urgency.
+
+## v5 voice casting override
+Prefer a naturally deeper adult male narrator with a smooth, soothing, warm and substantial tone. Slightly brisk (1.10–1.15x conversational) with natural breathing and phrase-level variation. Never fake low pitch via excessive pitch processing; never speed a flat robotic reading to simulate humanity. Listen for clarity of technical words, softness, and authentic cadence. 

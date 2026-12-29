@@ -3,7 +3,7 @@ No external fetch, no publishing, no music. The supplied narration is required.
 """
 import argparse, json, math, random, subprocess
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 import numpy as np
 
 W,H,FPS=720,1280,30
@@ -75,10 +75,10 @@ def architecture(t,scene=None):
         d.text((x,y),name,font=f(size),fill=c,anchor='mm')
     center(d,'Technical architecture' if scene else 'A possible agent workflow',850,20,(170,200,191),False)
     return im
-def render_frame(plates,beats,t,scene=None):
+def render_frame(plates,beats,t,scene=None,background=None,fiction_label=None):
     beat=next((b for b in beats if b['start']<=t<b['end']),beats[-1]);idx=beat['plate']
     graph_t=18.6+(t-next((b['start'] for b in beats if b['plate']==3),t)) if scene else t
-    im=architecture(graph_t,scene) if idx==3 else plate_frame(plates[idx],t,idx)
+    im=architecture(graph_t,scene) if idx==3 else (ImageOps.fit(background,(W,H)).convert("RGBA") if background is not None else plate_frame(plates[idx],t,idx))
     if t < 2.0:
         # Retention rule: two-second near-black cold open. A readable hook
         # remains visible throughout; never waste two seconds on a blank screen.
@@ -91,6 +91,7 @@ def render_frame(plates,beats,t,scene=None):
         q=beat.get('hook_question','HOW DOES IT WORK?')
         for i,phrase in enumerate(wrap(d,q,32,640)):center(d,phrase,140+len(hook)*58+i*38,32,WHITE)
         for i,phrase in enumerate(wrap(d,beat['caption'],31,630)):center(d,phrase,1015+i*40,31)
+        if fiction_label: center(d,fiction_label,930,20,GOLD)
         return im.convert('RGB')
     # Soft gradient only at text regions; body of the scene remains visible.
     overlay=Image.new('RGBA',(W,H));d=ImageDraw.Draw(overlay)
@@ -128,7 +129,7 @@ def render_frame(plates,beats,t,scene=None):
             x=max(36,min(x,int(W-36-tw)))
             y=max(260,min(y,890))
             label(d,item["label"],x,y,(122,230,188))
-    center(d,'MYZTERIOUZ AI  /  SYSTEMS IN NATURE',85,17,(211,221,197))
+    center(d,fiction_label or 'MYZTERIOUZ AI',85,17,(211,221,197))
     for i,s in enumerate(wrap(d,beat['headline'],39,640)):center(d,s,132+i*45,39,GOLD)
     # Timed, readable phrase captions. No deliberately illegible save traps.
     caption=beat['caption']; lines=wrap(d,caption,34,600)
@@ -144,15 +145,34 @@ def load_plates(path):
         if sw<18 or sh<2:raise ValueError("Invalid contact sheet")
         return [source.crop((round(i*sw/3)+2,0,round((i+1)*sw/3)-2,sh)) for i in range(3)]
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--plates',required=True);p.add_argument('--voice',required=True);p.add_argument('--episode',default='factory/episode.json');p.add_argument('--output',required=True);p.add_argument('--preview',action='store_true');a=p.parse_args()
-    episode=json.loads(Path(a.episode).read_text()); plates=load_plates(a.plates)
+    p=argparse.ArgumentParser();p.add_argument('--plates',required=True);p.add_argument('--voice',required=True);p.add_argument('--episode',default='factory/episode.json');p.add_argument('--output',required=True);p.add_argument('--preview',action='store_true');p.add_argument('--motion-clips');a=p.parse_args()
+    episode=json.loads(Path(a.episode).read_text()); plates=load_plates(a.plates) if not Path(a.plates).is_dir() else None
+    clips=json.loads(Path(a.motion_clips).read_text()) if a.motion_clips else {}
+    if episode.get('motion') and not clips:raise ValueError('motion clips required; no still-pan fallback')
+    fiction=episode.get('world',{}).get('fiction_label')
     fps=12 if a.preview else FPS;duration=episode['duration'];out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
     cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','pipe:0','-i',a.voice,'-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-threads','4','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-t',str(duration),'-movflags','+faststart',str(out)]
     proc=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+    decoder=None;last=None
     try:
         for n in range(round(duration*fps)):
-            proc.stdin.write(render_frame(plates,episode['beats'],n/fps,episode.get('scene')).tobytes())
+            t=n/fps
+            i=next((j for j,b in enumerate(episode['beats'],1) if b['start']<=t<b['end']),len(episode['beats']))
+            beat=episode['beats'][i-1];bg=None
+            if i!=last:
+                if decoder:
+                    decoder.stdout.close();decoder.terminate();decoder.wait();decoder=None
+                if clips and beat['plate']!=3:
+                    decoder=subprocess.Popen(['ffmpeg','-v','error','-i',clips[str(i)],'-vf',f'fps={fps},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],stdout=subprocess.PIPE)
+                last=i
+            if decoder:
+                raw=decoder.stdout.read(W*H*3)
+                if len(raw)!=W*H*3:raise ValueError('motion clip ended early')
+                bg=Image.frombytes('RGB',(W,H),raw)
+            proc.stdin.write(render_frame(plates,episode['beats'],t,episode.get('scene'),background=bg,fiction_label=fiction).tobytes())
     finally:
+        if decoder:
+            decoder.stdout.close();decoder.terminate();decoder.wait()
         proc.stdin.close()
     if proc.wait():raise RuntimeError('ffmpeg render failed')
 if __name__=='__main__': main()

@@ -44,7 +44,7 @@ def approved(pack, video, caption, human_confirmation):
     fingerprint=pack['video_sha256']+':'+pack['caption_sha256']
     return (human_confirmation==fingerprint and pack['status']=='awaiting_human_approval'
             and pack.get('voice_review',{}).get('human_listening_review')=='pass'
-            and bool(pack.get('plan_sha256')) and bool(pack.get('storyboard_sha256')) and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
+            and bool(pack.get('plan_sha256')) and bool(pack.get('storyboard_sha256')) and bool(pack.get('motion_manifest_sha256')) and pack.get('motion_review')=='pass' and pack['destination']=='@myzteriouzai' and digest(video)==pack['video_sha256']
             and hashlib.sha256(caption.encode()).hexdigest()==pack['caption_sha256'])
 def metrics(reach,shares,saves,avg_watch,duration):
     if min(reach,shares,saves,avg_watch)<0 or duration<=0: raise ValueError('invalid metrics')

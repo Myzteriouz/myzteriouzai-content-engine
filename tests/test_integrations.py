@@ -22,10 +22,13 @@ class TestIntegrations(unittest.TestCase):
         self.assertEqual(Gateway('http://localhost:11434/v1','local').url,'http://localhost:11434/v1/chat/completions')
     def fake(self,stage,system,data):
         if stage=='research':return {'claims':['Evidence from fixture'], 'source_ids':[self.topic['id']],'risk_notes':[]}
+        if stage=='world':return {'kind':'nature','setting':'forest','technical_mechanism':'coordination','continuity':'same ants','fiction_label':'ILLUSTRATIVE VISUALIZATION'}
+        if stage=='motion':return {'shots':[{'beat':i,'script':b['caption'],'subject':'ant','action':'walk across trail','technical_link':'routing','start_pose':'left','end_pose':'right','camera':'macro follow','lighting':'dawn','continuity':'same ants','still_prompt':'ant at left','motion_prompt':'ant walks right','motion_type':'translation'} for i,b in enumerate(self.e['beats'],1) if b['plate']!=3]}
+        if stage=='alignment':return {'decision':'pass','beats':[{'beat':i,'decision':'pass','reason':'shows routing'} for i,b in enumerate(self.e['beats'],1) if b['plate']!=3]}
         if stage=='metaphor':return {'metaphor':'ant colony','limitation':'not identical','visual_plan':['scene'],'mappings':['scout=search']}
         if stage=='script':
             e=copy.deepcopy(self.e);e['caption']+='\nSource: '+self.topic['url'];return e
-        if stage=='voice':return {'beats':self.e['beats'],'voice_direction':self.e['voice_direction']}
+        if stage=='voice':return {'beats':self.e['beats'],'voice_direction':{**self.e['voice_direction'],'voice_profile':{'gender':'male','register':'medium_low','tone':'warm_soothing','pace_multiplier':1.12}}}
         return {'plates_prompt':'Three nature scenes','shot_list':['macro'],'diagram':{'nodes':[{'id':'a','label':'INPUT','slot':0},{'id':'b','label':'RESULT','slot':5}],'edges':[['a','b']]},'overlays':[]}
     def test_pipeline_and_requests(self):
         out=creative_pipeline(self.topic,self.fake)
@@ -51,6 +54,39 @@ class TestIntegrations(unittest.TestCase):
             if stage=='research':return {'claims':['unverified'],'source_ids':['wrong']}
             return self.fake(stage,system,data)
         with self.assertRaises(ValueError):creative_pipeline(self.topic,bad)
+    def test_motion_rejects_camera_only_and_false_future(self):
+        from factory.motion import validate_motion
+        e=creative_pipeline(self.topic,self.fake)["episode"]
+        bad=copy.deepcopy(e);bad["motion"]["shots"][0]["motion_type"]="camera_pan"
+        with self.assertRaises(ValueError):validate_motion(bad)
+        bad=copy.deepcopy(e);bad["alignment"]["beats"][0]["decision"]="reject"
+        with self.assertRaises(ValueError):validate_motion(bad)
+        bad=copy.deepcopy(e);bad["world"]["kind"]="future_2090"
+        with self.assertRaises(ValueError):validate_motion(bad)
+    def test_v5_individual_storyboard_and_voice_profile(self):
+        from factory.orchestrate import plan,storyboard,verify_storyboard,check_voice_manifest
+        from factory.motion import narrative_indices,requests,verify_clips
+        from PIL import Image
+        e=creative_pipeline(self.topic,self.fake)["episode"];h=plan(e)["plan_sha256"]
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);src=root/"stills";src.mkdir()
+            for i in narrative_indices(e):Image.new("RGB",(180,320),(100+i,50,120)).save(src/f"beat-{i:02d}.png")
+            packet=storyboard(e,src,h,root/"story");token=packet["storyboard_sha256"]
+            self.assertEqual(verify_storyboard(e,src,root/"story",token,h),token)
+            self.assertEqual(len(requests(e,h,token)["clips"]),len(narrative_indices(e)))
+            with self.assertRaises(ValueError):verify_clips(e,{},h,token)
+            voice=root/"voice";voice.write_bytes(b"fixture")
+            from factory.pipeline import digest
+            m={"plan_sha256":h,"voice_sha256":digest(voice),"source":"directed_synthetic","human_listening_review":"pass","reviewer":"fixture"}
+            with self.assertRaises(ValueError):check_voice_manifest(m,voice,h,e["voice_direction"]["voice_profile"])
+            m.update(voice_profile=e["voice_direction"]["voice_profile"],casting_listening_review="pass")
+            self.assertTrue(check_voice_manifest(m,voice,h,e["voice_direction"]["voice_profile"]))
+    def test_blender_keyframes_contract(self):
+        from factory.animate import validate_spec
+        x={"duration":2,"tracks":[{"object":"wheel","keys":[{"time":0,"rotation_euler":[0,0,0]},{"time":2,"rotation_euler":[0,6.28,0]}]}]}
+        validate_spec(x,2)
+        x["tracks"][0]["keys"][1]["rotation_euler"]=[0,0,0]
+        with self.assertRaises(ValueError):validate_spec(x,2)
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'plan.json';write_new(p,{'a':1})

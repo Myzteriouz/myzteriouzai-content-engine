@@ -39,3 +39,9 @@ Quick Casting Tip for Your Pipeline
 
 ## Human realism layer
 Append [`human-realism-layer.md`](human-realism-layer.md) to every voice pass: max 1–2 micro-cues per 25s ([inhale-soft], [chuckle-brief], [pause-beat], [trail-off]), anti-AI phrasing filters (max one "not X—it's Y", no AI-tutor transitions), uneven sentence lengths, natural room tone (no harsh gating/announcer compression), 80–180ms micro-timing gaps, dry close-mic mix. Best: own phone/USB recording; synthetic: 2–3 takes, blind A/B.
+
+## v5 default narrator casting — Ankit's preference
+- Adult masculine voice, medium-low register, warm baritone-like resonance, substantial yet gentle. Soothing, intimate, calm-confident and never a forced gravelly trailer voice.
+- Slightly brisk conversational pace: target 1.10–1.15x the chosen speaker's natural cadence (approximately 155–175 words/min when appropriate). Do not force every sentence to the same speed; allow natural rests around technical concepts and payoffs. If timing feels crowded, revise the script and reapprove instead of over-speeding.
+- Natural English, clean consonants, gentle pitch variation, controlled breath, subtle close-mic presence and no theatrical announcer compression. No pitch-shift workaround or robotic fallback.
+- After storyboard approval, audition 2–3 permitted male voice takes where possible. Select on audible warmth, intelligibility, weight, pace and naturalness, not voice names or metrics. Actual human listening confirmation required before video export. Never claim a synthetic voice is human-recorded.

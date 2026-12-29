@@ -30,3 +30,6 @@ Direct this video with human-like visual realism: tactile, editorial, unhurried.
  * Would this still look credible if someone paused on a random frame?
  * Does the motion clarify the analogy, or just distract from it?
  * Did you keep disclosure and your no-client/no-scorecard rules intact?
+
+## v5: cinematic motion and world diversity (supersedes still-drift and nature-only defaults)
+Every narrative shot must contain physical subject action or meaningful state change. Parallax, focus and camera movement support the action but do not substitute for it. Imagined 2090, cosmic, mythic and surreal worlds are welcome with coherent materials, lighting and physics, and explicit fictional framing as appropriate. Do not insert unrelated nature or human anchors. Approve actual stills at Gate 2 before animation, then review true subject motion and continuity.

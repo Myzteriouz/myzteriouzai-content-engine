@@ -27,6 +27,8 @@ class TestFactory(unittest.TestCase):
             self.assertFalse(approved(pack,f,cap+'edited',token))
             self.assertFalse(approved(pack,f,cap,token))
             pack['storyboard_sha256']='reviewed-storyboard'
+            self.assertFalse(approved(pack,f,cap,token))
+            pack['motion_manifest_sha256']='reviewed-motion';pack['motion_review']='pass'
             self.assertTrue(approved(pack,f,cap,token))
             f.write_bytes(b'changed');self.assertFalse(approved(pack,f,cap,token))
 if __name__=='__main__':unittest.main()
