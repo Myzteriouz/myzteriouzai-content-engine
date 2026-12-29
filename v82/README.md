@@ -103,3 +103,9 @@ or final approval. The original proof remains a separate demonstration.
 See [PIA diagnostic preview](../zero_cost/PIA_PREVIEW.md) for the tested free
 Kaggle image-to-video experiment, raw flicker rejection and reference-locked
 color gate. This is not an approved V8.2 production renderer or assembly input.
+
+## V9 hybrid benchmarking
+
+See [V9 Hybrid Anime Studio](../v9/README.md) for independent stage routing,
+actual rejected-configuration evidence, source/license preflight blockers,
+and the new review-only benchmark contract. V8.2 assembly remains unchanged.
