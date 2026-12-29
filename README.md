@@ -79,3 +79,9 @@ Validation: `python -m unittest discover -s tests -v`; optional local Blender
 
 ## V7.1 zero-cost optional execution
 See [the free-compute runbook](zero_cost/README.md) for hash-bound LTX-Video jobs, private Kaggle notebook, local reference-conditioned Chatterbox Nano narration, and review-only FFmpeg assembly. Free GPU availability is not guaranteed; no paid fallback.
+
+## V8 — local zero-cost rendering (optional)
+See [V8 local production runbook](v8/README.md) for CPU 2D, Blender CPU 3D,
+Godot and Three.js adapters, local voice reference workflow, hardware routing
+and exact scene approval. V7.1 optional CUDA inference and all three approval gates
+remain unchanged. No automatic publication or spending.

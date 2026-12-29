@@ -11,3 +11,7 @@ assets/
 *.mp3
 *.dat
 *.sqlite*
+
+v8/node_modules/
+v8/.godot/
+*.gd.uid
