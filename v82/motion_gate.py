@@ -48,9 +48,17 @@ def inspect_media(path, expected_seconds):
     require(v is not None, "no video stream")
     duration = float(v.get("duration") or result["format"]["duration"])
     require(math.isfinite(duration) and duration > 0, "invalid media duration")
-    # Read the complete file with decoder errors fatal; sampling is bounded separately.
-    subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(path),"-f","null","-"],
-                   check=True,timeout=120,capture_output=True)
+    # Count native decoded frames before sampling. Do not let CFR conversion fill gaps.
+    require(duration <= 15 and duration <= expected_seconds + 1, "candidate exceeds probe budget")
+    rows = subprocess.check_output(
+        ["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:v:0","-vsync","0",
+         "-frames:v","451","-f","framemd5","-"], timeout=120, text=True)
+    hashes = [row.rsplit(",", 1)[-1].strip() for row in rows.splitlines()
+              if row and not row.startswith("#")]
+    require(0 < len(hashes) <= 450, "invalid decoded frame budget")
+    if any(stream["codec_type"] == "audio" for stream in result["streams"]):
+        subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(path),"-map","0:a","-f","null","-"],
+                       check=True,timeout=120,capture_output=True)
     # Sample at most 120 frames; long candidate files are rejected by duration.
     # Do not interpolate temporal samples or treat color change as valid motion.
     sampled = subprocess.check_output(["ffmpeg","-v","error","-i",str(path),
@@ -60,7 +68,8 @@ def inspect_media(path, expected_seconds):
     require(len(sampled) % (96*160*3) == 0, "invalid sample stream")
     a = np.frombuffer(sampled,dtype=np.uint8).reshape(-1,160,96,3)
     metrics = frame_metrics(a) if len(a) >= 2 else {"insufficient_samples": True}
-    return {"duration": round(duration,6),"width":int(v["width"]),"height":int(v["height"]),
+    return {"decoded_frames":len(hashes), "unique_frames":len(set(hashes)),
+            "duration": round(duration,6),"width":int(v["width"]),"height":int(v["height"]),
             "fps":float(Fraction(v["r_frame_rate"])), "full_decode":"pass","motion":metrics}
 
 def verify_direction(direction, jobs):
@@ -106,6 +115,13 @@ def candidate_gate(direction, jobs, beat, path, receipt, visual_review=None, med
         if (media["width"],media["height"])!=(540,960): blockers.append("not the pinned normalized 540x960 production format")
         if abs(media["fps"]-30)>.01: blockers.append("not the pinned normalized 30 fps delivery format")
         if media.get("full_decode")!="pass": blockers.append("full decode not verified")
+        if "decoded_frames" in media:
+            if media["decoded_frames"] != round(j["seconds"] * 30):
+                blockers.append("decoded frame count differs from reviewed beat")
+            if media["unique_frames"] < media["decoded_frames"]:
+                warnings.append("repeated decoded frames; verify intended holds or cadence conversion")
+        if sha(path) != actual:
+            blockers.append("video changed during inspection")
         m=media["motion"]
         if m.get("insufficient_samples"): blockers.append("insufficient motion samples")
         if m.get("suspicious_color_drift"): warnings.append("sustained color drift; inspect identity and corruption")

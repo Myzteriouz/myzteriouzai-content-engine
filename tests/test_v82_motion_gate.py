@@ -92,6 +92,18 @@ class MotionGateTests(unittest.TestCase):
                 preflight(self.direction,self.jobs,self.root,self.root)
             (self.root/"beat-01.visual-review.json").write_text(json.dumps(self.review))
             self.assertEqual(preflight(self.direction,self.jobs,self.root,self.root)[0]["status"],"assembly_review_only")
+    def test_missing_frame_despite_matching_duration(self):
+        media = dict(self.media, decoded_frames=59, unique_frames=59)
+        self.assertEqual(self.evaluate(review=self.review, media=media)["status"], "blocked")
+
+    def test_repeated_frame_requires_explicit_review(self):
+        media = dict(self.media, decoded_frames=60, unique_frames=59)
+        result = self.evaluate(media=media)
+        self.assertTrue(result["warnings"])
+        self.assertNotEqual(self.evaluate(review=self.review, media=media)["status"], "assembly_review_only")
+        reviewed = dict(self.review, warnings_acknowledged=result["warnings"])
+        self.assertEqual(self.evaluate(review=reviewed, media=media)["status"], "assembly_review_only")
+
     def test_real_encoded_synthetic_media_decode(self):
         f=self.root/"generated.mp4"
         subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=size=540x960:rate=30:duration=2",
